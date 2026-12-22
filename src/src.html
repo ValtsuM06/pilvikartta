@@ -26,11 +26,11 @@ button{background:none;border:0;cursor:pointer;min-height:44px;padding:0 12px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 h1,h2{font-family:Alegreya,Georgia,serif;font-weight:500;margin:0;line-height:1.1}
 h1{font-size:24px}h2{font-size:23px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:6px 16px 0;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:0 12px;padding:4px 8px 0 16px;border-bottom:1px solid var(--line)}
 header h1{flex:1}
 .tabs{display:flex;gap:6px}.tabs button{padding:0 10px;color:var(--dim);border-bottom:3px solid transparent}
 .tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--clear)}
-#regions{width:100%;margin-left:-10px}
+[hidden]{display:none!important}
 #mapbox{position:relative;overflow:hidden}
 #map{position:absolute;inset:0;background:#0b1115}
 .leaflet-container{font:inherit}
@@ -39,36 +39,36 @@ header h1{flex:1}
 .leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
 .leaflet-control-attribution{background:#10171cd0!important;color:var(--dim)!important;font-size:11px}
 .leaflet-control-attribution a{color:var(--ink)!important}
-#legend{position:absolute;z-index:500;left:0;bottom:0;background:#10171ce8;padding:7px 12px;font-size:14px;line-height:1.35;margin:0;list-style:none}
-#legend li{display:flex;gap:8px;align-items:center}
-#legend i{width:16px;height:12px;flex:none}
-#msg{position:absolute;z-index:600;top:0;left:0;right:56px;background:var(--bg);padding:9px 16px;font-size:16px}
+#legend{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 10px;padding:8px 16px;margin:0;list-style:none;background:var(--bg);font-size:15px;line-height:1.2}
+#legend li{border-top:5px solid;padding-top:4px;flex:1}#legend small{display:block;color:var(--dim);font-size:13px}
+#over{position:absolute;z-index:500;left:0;bottom:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}#over>*{pointer-events:auto}
+#modes{background:#10171ce8}
+#msg{position:absolute;z-index:600;top:0;left:0;right:54px;background:var(--bg);padding:9px 16px;font-size:16px}
 #msg[hidden]{display:none}#msg button{text-decoration:underline;padding:0 6px;min-height:32px}
 #bar{height:2px;background:var(--line);margin-top:6px}#bar i{display:block;height:100%;width:0;background:var(--clear);transition:width .4s}
-#fine{position:absolute;z-index:500;right:0;bottom:22px;background:var(--ink);color:#10171c;font-weight:500}
-#fine[hidden]{display:none}
-#time{padding:4px 16px 6px;border-block:1px solid var(--line);background:var(--bg2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
-#play{width:64px;padding:0;border:1px solid var(--dim)}
+#fine{background:var(--ink);color:#10171c;font-weight:500;margin-bottom:22px}
+#time{padding:4px 16px 6px;border-block:1px solid var(--line);background:var(--bg2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+#play{padding:0;text-decoration:underline;text-underline-offset:4px}
 #when{font-family:Alegreya,Georgia,serif;font-size:21px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
 #when small{font:15px "Alegreya Sans",Optima,sans-serif;color:var(--dim)}
-#strip{display:block;width:100%;height:28px}
-.scrub{grid-column:1/-1;position:relative;margin-top:6px}
-#t{position:absolute;inset:-8px 0;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize}
-#t::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:40px;background:var(--ink);border:0}
-#t::-moz-range-thumb{width:12px;height:40px;background:var(--ink);border:0}
+#strip{display:block;width:100%;height:36px}
+.scrub{grid-column:1/-1;position:relative}
+#t{position:absolute;inset:-13px 0 auto;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize}
+#t::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:30px;background:var(--ink);border:0}
+#t::-moz-range-thumb{width:4px;height:30px;background:var(--ink);border:0}
 .ends{display:flex;justify-content:space-between;color:var(--dim);font-size:14px}
-main{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
-section{margin-bottom:26px}
+main{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+section{margin:14px 0 20px}#views{margin:0 -10px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px}.chk input{width:20px;height:20px;accent-color:var(--clear);flex:none}
 p{margin:6px 0;max-width:62ch}.dim{color:var(--dim)}
-.filt{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin:4px 0 6px}
-.filt label{display:flex;align-items:center;gap:8px;color:var(--dim)}
+.filt{display:grid;grid-template-columns:1.25fr 1.1fr .9fr;gap:10px;margin:8px 0 10px}
+.filt label{color:var(--dim);font-size:15px}.filt select{width:100%;color:var(--ink);text-overflow:ellipsis}
 select{background:var(--bg2);border:1px solid var(--line);height:44px;padding:0 8px;font-size:16px}
 #list{list-style:none;margin:0;padding:0}
-#list button{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}
+#list button{width:100%;text-align:left;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 #list b{font-size:19px;font-weight:500}#list em{font-style:normal;font-size:20px;font-weight:700}
 #list span{color:var(--dim);font-size:15px}#list span:last-of-type{text-align:right}
-.hb{grid-column:1/-1;height:5px;margin-top:6px;background:var(--line);display:block}.hb i{display:block;height:100%}
-#spot[hidden]{display:none}
+#list u{width:12px;height:36px;grid-row:1/3}#list span:first-of-type{grid-column:2}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #sky{display:block;width:100%;height:150px;margin:6px 0 10px}
 .models{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:8px 0;font-size:16px}
@@ -83,41 +83,42 @@ summary::after{content:"Avaa";margin-left:auto;color:var(--dim)}details[open] su
 .pin{background:var(--ink);border:3px solid #10171c;width:16px!important;height:16px!important;margin:-8px 0 0 -8px!important;outline:2px solid var(--ink)}
 .lab{background:none!important;border:0!important;box-shadow:none!important;color:#fff;font:500 14px "Alegreya Sans",Optima,sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000;padding:0 0 0 2px!important}
 .lab::before{display:none}
-@media(max-width:899px){#mapbox{display:flex;flex-direction:column}#map{position:relative;flex:1}#legend{position:static;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:1px 8px;font-size:13px;padding:6px 16px;background:var(--bg)}#legend li{gap:5px;white-space:nowrap}#legend i{width:11px;height:11px}#fine{bottom:70px}}
+#mapbox{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#map{position:relative;inset:auto}#over{position:relative;grid-area:1/1;align-self:end}#map{grid-area:1/1}#legend{grid-row:2}
 @media(min-width:900px){body{grid-template:auto minmax(0,1fr) auto/390px minmax(0,1fr)}
-header{grid-column:1/-1;padding-block:4px 0}header h1{flex:none;font-size:28px;margin-right:12px}#regions{width:auto;flex:1}
-main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-column:2;grid-row:2}#time{grid-column:2;grid-row:3}}
-@media(max-width:380px){#legend{font-size:12px;padding:5px 8px;gap:1px 4px}.tabs button{padding:0 8px}}
+header{grid-column:1/-1}header h1{font-size:28px}
+main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-column:2;grid-row:2}#time{grid-column:2;grid-row:3}#legend{justify-content:start;gap:4px 36px}}
+@media(max-width:380px){.filt{gap:6px;grid-template-columns:1.1fr 1.25fr .95fr}.filt select{padding:0 2px}h1{font-size:21px}.tabs button{padding:0 8px}#legend{padding:7px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-<h1>Pilvikartta</h1>
-<div class="tabs" id="modes" role="group" aria-label="Näkymä"><button data-m="cloud" aria-pressed="true">Ennuste</button><button data-m="sat" aria-pressed="false">Satelliitti nyt</button></div>
-<div class="tabs" id="regions" role="group" aria-label="Alueet"><button data-r="fi" aria-pressed="true">Suomen Lappi</button><button data-r="se" aria-pressed="true">Ruotsi</button><button data-r="no" aria-pressed="true">Norja</button></div>
+<header><h1>Pilvikartta</h1>
+<div class="tabs" id="regions" role="group" aria-label="Alueet"><button data-r="fi" aria-pressed="true">Lappi</button><button data-r="se" aria-pressed="true">Ruotsi</button><button data-r="no" aria-pressed="true">Norja</button></div>
 </header>
 <div id="mapbox"><div id="map"></div>
 <div id="msg" role="status" hidden><span></span><div id="bar"><i></i></div></div>
-<ul id="legend"></ul>
-<button id="fine" hidden>Tarkenna tämä alue</button></div>
-<div id="time"><button id="play">Toista</button><div id="when"><span></span><small></small></div>
+<div id="over"><div class="tabs" id="modes" role="group" aria-label="Kartan sisältö"><button data-m="cloud" aria-pressed="true">Ennuste</button><button data-m="sat" aria-pressed="false">Satelliitti</button></div><button id="fine" hidden>Tarkenna</button></div>
+<ul id="legend"></ul></div>
+<div id="time"><div id="when"><span></span></div><button id="play">Toista</button>
 <div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="1" value="0" aria-label="Ennusteen kellonaika"></div></div>
 <main>
 <section id="spot" hidden></section>
-<section><h2 id="besth">Parhaat paikat</h2>
-<div class="tabs" id="span" style="margin-left:-10px"><button data-s="hour" aria-pressed="true">Valittu tunti</button><button data-s="night" aria-pressed="false">Seuraava yö</button></div>
-<div class="filt"><label>Lähtö <select id="base"></select></label><label>Säde <select id="rad"><option value="0">koko alue</option><option value="60">60 km</option><option value="120">120 km</option><option value="200">200 km</option><option value="350">350 km</option></select></label></div>
+<div id="home">
+<div class="tabs" id="views" role="group" aria-label="Tiedot"><button data-v="places" aria-pressed="true">Paikat</button><button data-v="aurora" aria-pressed="false">Revontulet</button><button data-v="acc" aria-pressed="false">Tarkkuus</button></div>
+<section data-view="places"><h2 id="besth">Parhaat paikat</h2>
+<div class="filt"><label>Milloin <select id="span"><option value="night">ensi yönä</option><option value="hour">valittuna hetkenä</option></select></label><label>Lähtö <select id="base"></select></label><label>Säde <select id="rad"><option value="60">60 km</option><option value="120">120 km</option><option value="200" selected>200 km</option><option value="350">350 km</option><option value="0">koko alue</option></select></label></div>
 <ol id="list"></ol><p id="note" class="dim"></p></section>
-<section><h2>Revontulet</h2><div id="aur"></div><p id="aurt"></p></section>
-<section><h2>Kuinka hyvin mallit osuvat juuri nyt</h2><div id="ver"></div></section>
+<section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p><div id="aur"></div></section>
+<section data-view="acc" hidden><h2>Mallien osuvuus juuri nyt</h2><div id="ver"></div>
+<label class="chk"><input type="checkbox" id="extra"> Näytä kartalla sääasemat ja epävarmat alueet</label><p class="dim">Asemat ovat neliöitä: vihreä on selkeä, tumma pilvinen. Epävarmat alueet näkyvät vinoviivoina.</p>
 <details><summary>Miten ennuste lasketaan</summary>
 <p>Sovellus hakee pilvet kahdeksasta säämallista ja vertaa niitä sääasemien pilvihavaintoihin Suomessa ja Ruotsissa. Malli, joka on viime tunteina osunut oikeaan lähialueella, saa enemmän painoa. Asemien lähellä ennustetta korjataan lisäksi suoraan havainnon suuntaan. Molemmat korjaukset heikkenevät, mitä pidemmälle eteenpäin katsot.</p>
 <p>Näkyvyysprosentti kertoo, kuinka suuri osa taivaasta on vapaana. Ala- ja keskipilvet lasketaan peittäviksi, yläpilvi puoliksi läpinäkyväksi. Mukana on myös taivas noin 35 km pohjoiseen. Hämärä pudottaa prosenttia, ja erimieliset mallit laskevat paikan sijoitusta.</p>
-<p>Vinoviivoitus kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 40 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
+<p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 40 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
 <p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
 <p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </details>
+</section></div>
 </main>
 <script>/*LEAFLET_JS*/</script>
 <script>/*DELAUNATOR*/</script>
