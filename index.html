@@ -700,8 +700,9 @@ header h1{flex:1}
 .leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
 .leaflet-control-attribution{background:#10171cd0!important;color:var(--dim)!important;font-size:11px}
 .leaflet-control-attribution a{color:var(--ink)!important}
-#legend{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 10px;padding:8px 16px;margin:0;list-style:none;background:var(--bg);font-size:15px;line-height:1.2}
+#legend{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 10px;padding:8px 16px;margin:0;list-style:none;background:var(--bg);font-size:15px;line-height:1.2;min-height:62px;align-content:center}
 #legend li{border-top:5px solid;padding-top:4px;flex:1}#legend small{display:block;color:var(--dim);font-size:13px}
+#legend .ramp{border:0;flex:none;display:grid;grid-template-columns:1fr 1fr;width:150px;font-size:14px;padding:0}#legend .ramp b{grid-column:1/-1;height:9px;margin-bottom:3px}#legend .ramp span:last-child{text-align:right}#legend .src{border:0;padding:0;font-size:15px;align-self:center;text-align:right}
 #over{position:absolute;z-index:500;left:0;bottom:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}#over>*{pointer-events:auto}
 #modes{background:#10171ce8}
 #msg{position:absolute;z-index:600;top:0;left:0;right:54px;background:var(--bg);padding:9px 16px;font-size:16px}
@@ -723,22 +724,26 @@ section{margin:14px 0 20px}#views{margin:0 -10px;position:sticky;top:0;backgroun
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px}.chk input{width:20px;height:20px;accent-color:var(--clear);flex:none}
 p{margin:6px 0;max-width:62ch}.dim{color:var(--dim)}
 .filt{display:grid;grid-template-columns:1.25fr 1.1fr .9fr;gap:10px;margin:8px 0 10px}
-.filt label{color:var(--dim);font-size:15px}.filt select{width:100%;color:var(--ink);text-overflow:ellipsis}
-select{background:var(--bg2);border:1px solid var(--line);height:44px;padding:0 8px;font-size:16px}
+.filt label{color:var(--dim);font-size:15px}.filt select,.filt input{width:100%;color:var(--ink);text-overflow:ellipsis}
+select,input[type=time]{-webkit-appearance:none;appearance:none;background:var(--bg2);border:1px solid var(--line);height:44px;padding:0 8px;font-size:16px}
 #list{list-style:none;margin:0;padding:0}
 #list button{width:100%;text-align:left;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 #list b{font-size:19px;font-weight:500}#list em{font-style:normal;font-size:20px;font-weight:700}
 #list span{color:var(--dim);font-size:15px}#list span:last-of-type{text-align:right}
-#list u{width:12px;height:36px;grid-row:1/3}#list span:first-of-type{grid-column:2}
+#list u{width:12px;height:36px;grid-row:1/3}#list span:first-of-type{grid-column:2}#list em{text-align:right}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.filt select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(-45deg,transparent 50%,var(--dim) 50%);background-size:6px 6px;background-position:right 14px center,right 8px center;background-repeat:no-repeat;padding-right:22px}
+input[type=time]{display:block;text-align:left;min-width:0}input::-webkit-date-and-time-value{text-align:left}
+#plan button{padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#kp{display:block;width:100%;height:120px;cursor:pointer;margin-top:10px}h2.sub{margin-top:22px;font-size:20px}
+#idx{margin:6px 0}#idx div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}#idx dt{font:500 22px/1.15 Alegreya,Georgia,serif}#idx dd{margin:0}#idx small{display:block;color:var(--dim);font-size:15px}
+.big{font:500 40px/1 Alegreya,Georgia,serif;margin-right:8px}
 #sky{display:block;width:100%;height:150px;margin:6px 0 10px}
 .models{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:8px 0;font-size:16px}
 .models .tr{height:9px;background:var(--line);position:relative}.models .tr i{position:absolute;inset:0 auto 0 0;background:var(--dim)}
 .models .me{font-weight:700}.models .me+.tr i{background:var(--ink)}
 .models span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
 a{color:var(--ink)}a.go{display:inline-block;padding:10px 16px;background:var(--ink);color:#10171c;text-decoration:none;font-weight:500}
-#aur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}
-#aur b{display:block;font:500 27px/1.1 Alegreya,Georgia,serif}#aur span{color:var(--dim);font-size:15px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;border-top:1px solid var(--line);list-style:none}
 summary::after{content:"Avaa";margin-left:auto;color:var(--dim)}details[open] summary::after{content:"Sulje"}
 .pin{background:var(--ink);border:3px solid #10171c;width:16px!important;height:16px!important;margin:-8px 0 0 -8px!important;outline:2px solid var(--ink)}
@@ -748,6 +753,7 @@ summary::after{content:"Avaa";margin-left:auto;color:var(--dim)}details[open] su
 @media(min-width:900px){body{grid-template:auto minmax(0,1fr) auto/390px minmax(0,1fr)}
 header{grid-column:1/-1}header h1{font-size:28px}
 main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-column:2;grid-row:2}#time{grid-column:2;grid-row:3}#legend{justify-content:start;gap:4px 36px}}
+@media(max-width:899px){#over{margin-bottom:18px}#fine{margin-bottom:0}}
 @media(max-width:380px){.filt{gap:6px;grid-template-columns:1.1fr 1.25fr .95fr}.filt select{padding:0 2px}h1{font-size:21px}.tabs button{padding:0 8px}#legend{padding:7px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -758,7 +764,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 </header>
 <div id="mapbox"><div id="map"></div>
 <div id="msg" role="status" hidden><span></span><div id="bar"><i></i></div></div>
-<div id="over"><div class="tabs" id="modes" role="group" aria-label="Kartan sisältö"><button data-m="cloud" aria-pressed="true">Ennuste</button><button data-m="sat" aria-pressed="false">Satelliitti</button></div><button id="fine" hidden>Tarkenna</button></div>
+<div id="over"><div class="tabs" id="modes" role="group" aria-label="Kartan sisältö"><button data-m="cloud" aria-pressed="true">Pilvet</button><button data-m="aur" aria-pressed="false">Revontulet</button><button data-m="sat" aria-pressed="false">Satelliitti</button></div><button id="fine" hidden>Tarkenna</button></div>
 <ul id="legend"></ul></div>
 <div id="time"><div id="when"><span></span></div><button id="play">Toista</button>
 <div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="1" value="0" aria-label="Ennusteen kellonaika"></div></div>
@@ -767,17 +773,22 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <div id="home">
 <div class="tabs" id="views" role="group" aria-label="Tiedot"><button data-v="places" aria-pressed="true">Paikat</button><button data-v="aurora" aria-pressed="false">Revontulet</button><button data-v="acc" aria-pressed="false">Tarkkuus</button></div>
 <section data-view="places"><h2 id="besth">Parhaat paikat</h2>
-<div class="filt"><label>Milloin <select id="span"><option value="night">ensi yönä</option><option value="hour">valittuna hetkenä</option></select></label><label>Lähtö <select id="base"></select></label><label>Säde <select id="rad"><option value="60">60 km</option><option value="120">120 km</option><option value="200" selected>200 km</option><option value="350">350 km</option><option value="0">koko alue</option></select></label></div>
+<div class="filt"><label>Mistä <select id="base"></select></label><label>Lähtöaika <input type="time" id="dep" required></label><label>Ajoa enintään <select id="drv"><option value="1">1 h</option><option value="2">2 h</option><option value="3" selected>3 h</option><option value="4">4 h</option><option value="6">6 h</option><option value="99">ei rajaa</option></select></label></div>
+<p id="plan"></p>
 <ol id="list"></ol><p id="note" class="dim"></p></section>
-<section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p><div id="aur"></div></section>
+<section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p>
+<canvas id="kp" role="img" aria-label="Revontuli-indeksi tunneittain"></canvas><p class="dim">Indeksi tunneittain. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
+<h2 class="sub">Aktiivisuus nyt</h2><dl id="idx"></dl></section>
 <section data-view="acc" hidden><h2>Mallien osuvuus juuri nyt</h2><div id="ver"></div>
 <label class="chk"><input type="checkbox" id="extra"> Näytä kartalla sääasemat ja epävarmat alueet</label><p class="dim">Asemat ovat neliöitä: vihreä on selkeä, tumma pilvinen. Epävarmat alueet näkyvät vinoviivoina.</p>
 <details><summary>Miten ennuste lasketaan</summary>
 <p>Sovellus hakee pilvet kahdeksasta säämallista ja vertaa niitä sääasemien pilvihavaintoihin Suomessa ja Ruotsissa. Malli, joka on viime tunteina osunut oikeaan lähialueella, saa enemmän painoa. Asemien lähellä ennustetta korjataan lisäksi suoraan havainnon suuntaan. Molemmat korjaukset heikkenevät, mitä pidemmälle eteenpäin katsot.</p>
-<p>Näkyvyysprosentti kertoo, kuinka suuri osa taivaasta on vapaana. Ala- ja keskipilvet lasketaan peittäviksi, yläpilvi puoliksi läpinäkyväksi. Mukana on myös taivas noin 35 km pohjoiseen. Hämärä pudottaa prosenttia, ja erimieliset mallit laskevat paikan sijoitusta.</p>
+<p>Näkyvyysprosentti kertoo, kuinka suuri osa taivaasta on vapaana. Ala- ja keskipilvet lasketaan peittäviksi, yläpilvi puoliksi läpinäkyväksi. Mukana on myös taivas noin 35 km pohjoiseen. Hämärä pudottaa prosenttia.</p>
+<p>Paras paikka valitaan lähtöaikasi mukaan. Ajoaika lasketaan maanteitä pitkin, ja taivas arvioidaan kahden tunnin ajalta siitä, kun olet perillä. Sijoitusta laskevat erimieliset mallit, heikompi revontuliennuste ja pitkä ajomatka. Ajoajassa ei ole mukana taukoja eikä talvikeliä.</p>
+<p>Revontuli-indeksi (0–10) on tämän sovelluksen oma arvio. Se perustuu NOAA:n Kp-ennusteeseen, paikan magneettiseen leveyteen ja kellonaikaan. Nykyhetken arviossa ovat mukana myös NOAA:n OVATION-malli ja Ilmatieteen laitoksen R-luku. Se ei huomioi pilviä.</p>
 <p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 50 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
 <p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
-<p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+<p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a> (CC BY 4.0), <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Ajoajat <a href="https://project-osrm.org/">OSRM</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </details>
 </section></div>
 </main>
@@ -823,12 +834,13 @@ const sunEl=(ms,lat,lon)=>{const d=ms/864e5+2440587.5-2451545,g=(357.529+.985600
  return Math.asin(Math.sin(lat*rad)*Math.sin(de)+Math.cos(lat*rad)*Math.cos(de)*Math.cos(st-ra))/rad};
 const darkF=el=>clamp((-el-6)/6,0,1);
 /* ---------- tila ---------- */
+let DEP=0,OV=null,RI=[],GW=null,DR={};
 let D=null;      // {t0,saved,pts:[{lat,lon}],raw:Uint8Array[pt][model][var][time]}
 let OBS=[],AUR={},F=null,VER=null,tri=null;
 let cur=0,shown=0,mode='cloud',span='night',extra=false,sel=null,playing=false,busy=false;
 const on={fi:true,se:true,no:true};
 let prefs={};try{prefs=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
-const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify({on,base:$('base').value,rad:$('rad').value}))}catch(e){}};
+const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify({on,base:$('base').value,drv:$('drv').value,dep:DEP}))}catch(e){}};
 if(prefs.on)for(const k in on)on[k]=prefs.on[k]!==false;
 if(!on.fi&&!on.se&&!on.no)on.fi=true;
 const say=(t,p,retry)=>{const m=$('msg');m.hidden=!t;if(!t)return;m.firstElementChild.textContent=t;$('bar').hidden=p==null;$('bar').firstElementChild.style.width=(p||0)*100+'%';
@@ -851,12 +863,33 @@ async function fetchObs(){
  l.src={fmi:r[0].status==='fulfilled',smhi:r[1].status==='fulfilled'};
  return l}
 async function fetchAurora(){
- const u='https://services.swpc.noaa.gov/products/';
- const[k,m,s]=await Promise.allSettled([get(u+'noaa-planetary-k-index-forecast.json'),get(u+'summary/solar-wind-mag-field.json'),get(u+'summary/solar-wind-speed.json')]);
+ const u='https://services.swpc.noaa.gov/';
+ const[k,m,s,r,g]=await Promise.allSettled([get(u+'products/noaa-planetary-k-index-forecast.json'),get(u+'products/summary/solar-wind-mag-field.json'),get(u+'products/summary/solar-wind-speed.json'),get('https://space.fmi.fi/MIRACLE/RWC/data/r_index_latest_fi.json'),get(u+'text/aurora-nowcast-hemi-power.txt','text')]);
  const a={};
  if(k.status==='fulfilled'&&Array.isArray(k.value))a.kp=k.value.map(x=>Array.isArray(x)?[x[0],x[1]]:[x.time_tag,x.kp]).map(([t,v])=>[Date.parse(String(t).replace(' ','T').replace(/Z?$/,'Z'))/1000,parseFloat(v)]).filter(x=>isFinite(x[0])&&isFinite(x[1]));
  const f=x=>x.status==='fulfilled'?(Array.isArray(x.value)?x.value[0]:x.value)||{}:{};
- const n=v=>v==null||!isFinite(+v)?null:+v;a.bz=n(f(m).bz_gsm);a.v=n(f(s).proton_speed);return a}
+ const n=v=>v==null||!isFinite(+v)?null:+v;a.bz=n(f(m).bz_gsm);a.v=n(f(s).proton_speed);
+ RI=r.status==='fulfilled'?Object.values(r.value.data||{}).map(x=>({n:String(x.Asema),lat:+x.Leveyspiiri,lon:+x.Pituuspiiri,r:n(x['R-luku']),hi:+x['Ylempi raja-arvo'],lo:+x['Alempi raja-arvo'],t:Date.parse(String(x.Aika).replace(' ','T'))})).filter(x=>x.r!=null&&x.lo>0&&x.hi>0&&Date.now()-x.t<36e5):[];
+ GW=null;if(g.status==='fulfilled'){const l=g.value.trim().split('\n').filter(x=>/^\d{4}-/.test(x)).pop();if(l)GW=n(l.trim().split(/\s+/)[2])}
+ return a}
+async function fetchOvation(){
+ const j=await get('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json'),g=new Float32Array(360*181);
+ for(const[o,a,v]of j.coordinates)if(isFinite(o)&&isFinite(a)&&isFinite(v))g[(a+90)*360+((o%360)+360)%360]=v;
+ OV={g,t:Date.parse(j['Forecast Time'])}}
+let ovAt=0;
+async function loadAurora(){
+ ovAt=Date.now();
+ await Promise.allSettled([fetchAurora().then(a=>{AUR=a}),fetchOvation()]);
+ drawAur();if(mode==='aur')paintAur();drawStations();if(F)list()}
+// ajoajat lähtöpaikasta, tallennetaan puhelimeen; ilman verkkoa arvio linnuntiestä
+try{DR=JSON.parse(localStorage.getItem('pilvikartta-ajo'))||{}}catch(e){}
+const drive=(b,p)=>{const r=DR[b.n]&&DR[b.n][p.n];if(b===p)return{h:0,km:0,ok:true};if(r)return{h:r[0]/60,km:r[1],ok:true};const d=km(b.lat,b.lon,p.lat,p.lon)*1.33;return{h:d/72,km:d,ok:false}};
+async function loadDrive(){
+ const b=PLACES.find(p=>p.n===$('base').value);if(DR[b.n])return;
+ const l=PLACES.filter(p=>p!==b).sort((x,y)=>km(b.lat,b.lon,x.lat,x.lon)-km(b.lat,b.lon,y.lat,y.lon)).slice(0,98);
+ try{const j=await get('https://router.project-osrm.org/table/v1/driving/'+[b,...l].map(p=>p.lon+','+p.lat).join(';')+'?sources=0&annotations=duration,distance'),o={};
+  l.forEach((p,i)=>{const t=j.durations[0][i+1],d=j.distances[0][i+1];if(t!=null&&d!=null)o[p.n]=[Math.round(t/60),Math.round(d/1000)]});DR[b.n]=o;try{localStorage.setItem('pilvikartta-ajo',JSON.stringify(DR))}catch(e){}
+  if(F)list()}catch(e){console.warn(e)}}
 function choosePts(){
  const pts=[],far=(a,o,d)=>pts.every(p=>km(a,o,p.lat,p.lon)>=d),add=(a,o)=>pts.push({lat:+a.toFixed(3),lon:+o.toFixed(3)});
  for(const s of OBS)if(far(s.lat,s.lon,32)&&regionOf(s.lat,s.lon))add(s.lat,s.lon);
@@ -885,7 +918,7 @@ async function load(force){
   if(!D){const c=restore();if(c){D=c;rebuild(true)}}
   const fresh=D&&!D.partial&&Date.now()-D.saved<TTL;
   if(!D)say('Haetaan havaintoja sääasemilta',.05);
-  const ap=fetchAurora().then(a=>{AUR=a;drawAur()}).catch(()=>{});
+  const ap=loadAurora();loadDrive();
   OBS=await fetchObs();
   if(D)rebuild();
   if(!fresh||force){
@@ -955,11 +988,32 @@ function rebuild(geo){
  for(const p of PLACES){p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);p.tl=null}
  if(geo||!RX)raster();
  if(first){first=false;const b=PLACES.find(q=>q.n===$('base').value);if(darkF(sunEl(msAt(0),b.lat,b.lon))>=.05){span='hour';$('span').value=span}}
- paint();drawStations();ui()}
+ paint();drawStations();ui();list()}
 const sample=(loc,h)=>{const f=F[h],o={T:0,l:0,m:0,h:0,a:0};for(const[i,k]of loc)for(const q in o)o[q]+=f[q][i]*k;return o};
 const vis=s=>(1-s.l)*(1-s.m)*(1-.5*s.h);
 const msAt=h=>(D.t0+h*3600)*1000;
 const score=(p,h)=>{const s=sample(p.loc,h),v=.7*vis(s)+.3*vis(sample(p.locN,h)),d=darkF(sunEl(msAt(h),p.lat,p.lon));return{s,v:v*d,dark:d,rank:v*d*(.75+.25*s.a)}};
+/* ---------- revontulet ---------- */
+const kpAt=ms=>{const k=AUR.kp;if(!k||!k.length)return null;const t=ms/1000-5400;if(t<k[0][0]-5400||t>k[k.length-1][0]+5400)return null;for(let i=0;i<k.length-1;i++)if(t>=k[i][0]&&t<k[i+1][0])return k[i][1]+(k[i+1][1]-k[i][1])*(t-k[i][0])/(k[i+1][0]-k[i][0]);return t<k[0][0]?k[0][1]:k[k.length-1][1]};
+// etäisyys (astetta) revontuliovaalin eteläreunasta; reuna NOAA:n Kp-taulukosta, siirtyy pohjoiseen pois keskiyöstä
+const edge=(lat,lon,ms,kp)=>{const mlt=(ms/36e5)%24+2.5+(lon-19)/15;return lat-2.95-.055*(lon-19)-(66.5-2.05*kp+3.5*(1-Math.cos(mlt/12*Math.PI)))};
+const amp=kp=>clamp(.15+.15*kp,0,1);
+const ovAtP=(lat,lon)=>{const a=Math.floor(lat),o=Math.floor(lon),u=lat-a,v=lon-o,g=(x,y)=>OV.g[(x+90)*360+((y%360)+360)%360];return(g(a,o)*(1-v)+g(a,o+1)*v)*(1-u)+(g(a+1,o)*(1-v)+g(a+1,o+1)*v)*u};
+const live=ms=>OV&&Math.abs(ms-Date.now())<36e5&&Math.abs(OV.t-Date.now())<3*36e5;
+const nearR=(lat,lon)=>{let b=null,d=1e9;for(const x of RI){const q=km(lat,lon,x.lat,x.lon);if(q<d){d=q;b=x}}return b&&d<250?{...b,d}:null};
+function aurIdx(lat,lon,ms){ // 0–10, null jos ennustetta ei ole
+ const k=kpAt(ms);if(k==null)return null;const e=edge(lat,lon,ms,k);let x=10*amp(k)*(e>=0?1-clamp((e-8)/10,0,.4):clamp(1+e/5,0,1));
+ if(live(ms)){let m=0;for(let q=0;q<=4;q++)m=Math.max(m,Math.sqrt(ovAtP(lat+q,lon)/100)*(1-q*.12));x=(x+10*m)/2;const r=nearR(lat,lon);if(r&&r.d<200){if(r.r>=r.hi)x=Math.max(x,8);else if(r.r>=r.lo)x=Math.max(x,5)}}
+ return clamp(x,0,10)}
+const word=x=>x<2?'hyvin heikko':x<4?'heikko':x<6?'kohtalainen':x<8?'hyvä':'erinomainen';
+const AB={w:-20,e:62,s:57,n:77},AW=330,AY=my(AB.n),AH=Math.round((AY-my(AB.s))/((AB.e-AB.w)*rad)*AW),ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ax=ac.getContext('2d'),ai=ax.createImageData(AW,AH);
+const aLat=Array.from({length:AH},(_,y)=>(2*Math.atan(Math.exp(AY-(y+.5)/AH*(AY-my(AB.s))))-Math.PI/2)/rad),aLon=Array.from({length:AW},(_,x)=>AB.w+(x+.5)/AW*(AB.e-AB.w));
+function paintAur(){
+ const ms=D?msAt(shown)+(Math.round(shown)===0?Date.now()-msAt(0):0):Date.now(),k=kpAt(ms),lv=live(ms),d=ai.data;d.fill(0);
+ if(lv||k!=null)for(let y=0;y<AH;y++)for(let x=0;x<AW;x++){let s;if(lv)s=Math.sqrt(ovAtP(aLat[y],aLon[x])/100);else{const e=edge(aLat[y],aLon[x],ms,k),z=(e-3.5)/3.3;s=amp(k)*Math.exp(-z*z)}
+  if(s<.04)continue;const o=(y*AW+x)*4,q=clamp((s-.35)/.55,0,1);d[o]=53+q*185;d[o+1]=199+q*46;d[o+2]=143+q*20;d[o+3]=clamp((s-.04)*300,0,225)}
+ ax.putImageData(ai,0,0);
+ $('legend').innerHTML=`<li class="ramp"><b style="background:linear-gradient(90deg,rgba(53,199,143,.1),#35c78f 45%,#eef5a3)"></b><span>heikko</span><span>voimakas</span></li><li class="src">${lv?'Tilanne nyt, NOAA OVATION':k!=null?`Ennuste, Kp ${fi(k)}`:'Ei ennustetta tälle ajalle'}</li>`}
 /* ---------- karttakuva ---------- */
 const S=2,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const cx=cv.getContext('2d');
 const lo=document.createElement('canvas');lo.width=W;lo.height=H;const lx=lo.getContext('2d'),img=lx.createImageData(W,H),mask=document.createElement('canvas');mask.width=W*S;mask.height=H*S;
@@ -980,6 +1034,7 @@ function raster(){ // jokaiselle kuvapisteelle kolme lähdepistettä ja painot
  RX={n,I,K,pos}}
 const kind=(T,l,m,h)=>T<.2?'clear':T<.4?'near':l>=.4?'low':m>=.4?'mid':l>=m&&l>=h?'low':m>=h?'mid':'high';
 function paint(){
+ if(mode==='aur'){paintAur();return}
  if(!F||!RX||mode!=='cloud')return;
  const h0=Math.floor(shown),h1=Math.min(h0+1,48),g=shown-h0,A=F[h0],Bf=F[h1],N=D.pts.length,b={};
  for(const k of['T','l','m','h','a']){const o=b[k]=new Float32Array(N),u=A[k],v=Bf[k];for(let i=0;i<N;i++)o[i]=u[i]+(v[i]-u[i])*g}
@@ -994,14 +1049,16 @@ function paint(){
 const map=L.map('map',{zoomControl:false,minZoom:3.25,maxZoom:12,maxBounds:[[61,0],[74.5,44]],zoomSnap:.25,attributionControl:true});
 map.attributionControl.setPrefix(false);L.control.zoom({position:'topright',zoomInTitle:'Lähennä',zoomOutTitle:'Loitonna'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'base',maxZoom:12,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://open-meteo.com/">Open-Meteo</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
-const CanvasLayer=L.ImageOverlay.extend({_initImage(){this._image=cv;cv.classList.add('leaflet-image-layer');if(this._zoomAnimated)cv.classList.add('leaflet-zoom-animated');cv.onselectstart=cv.onmousemove=()=>false}});
-const cloud=new CanvasLayer('',[[B.s,B.w],[B.n,B.e]],{opacity:.78}).addTo(map);
+const layer=(c,b,o)=>new(L.ImageOverlay.extend({_initImage(){this._image=c;c.classList.add('leaflet-image-layer');if(this._zoomAnimated)c.classList.add('leaflet-zoom-animated');c.onselectstart=c.onmousemove=()=>false}}))('',b,{opacity:o});
+const cloud=layer(cv,[[B.s,B.w],[B.n,B.e]],.78).addTo(map),aurL=layer(ac,[[AB.s,AB.w],[AB.n,AB.e]],.85);
 const sat=L.tileLayer.wms('https://view.eumetsat.int/geoserver/wms',{layers:'mtg_fd:ir105_hrfi',format:'image/png',transparent:true,version:'1.1.1',opacity:.85,attribution:'© EUMETSAT'});
 const rings=[];for(const k in GEO)rings.push(L.polygon(GEO[k].map(r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i+1],r[i]]);return o}),{color:'#eef0ea',weight:.8,opacity:.45,fill:false,interactive:false}).addTo(map));
 const stG=L.layerGroup().addTo(map),labG=L.layerGroup().addTo(map);let pin=null;
 const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaja']),big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi','Oulu','Kajaani','Uumaja','Namsos']);
 function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&(z>=4.5||z>=3.5&&main.has(p.n))||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
-function drawStations(){stG.clearLayers();if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
+function drawStations(){stG.clearLayers();
+ if(mode==='aur'){if(Math.round(shown)===0)for(const x of RI){const c=x.r>=x.hi?'#eef5a3':x.r>=x.lo?'#35c78f':'#59646b';L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',iconSize:[13,13],html:`<div style="width:13px;height:13px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(x.n)}: R-luku ${fi(x.r)}, revontulet ${x.r>=x.hi?'todennäköisiä':x.r>=x.lo?'mahdollisia':'epätodennäköisiä'}`).addTo(stG)}return}
+if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
 const fitAll=()=>{const b=L.latLngBounds([]);rings.forEach((r,i)=>{if(on[Object.keys(GEO)[i]])b.extend(r.getBounds())});map.fitBounds(b,{paddingTopLeft:[4,4],paddingBottomRight:[4,innerWidth<900?26:4]})};
@@ -1019,50 +1076,76 @@ $('fine').onclick=async()=>{if(busy||!D)return;busy=true;$('fine').hidden=true;c
 const fmt=o=>new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',...o}),fC=fmt({hour:'2-digit',minute:'2-digit'}),fD=fmt({weekday:'short',day:'numeric',month:'numeric'}),fW=fmt({weekday:'short'});
 const clock=ms=>fC.format(ms), pct=x=>Math.round(x*100)+' %';
 const rgb=k=>`rgb(${COL[k]})`;
-$('legend').innerHTML=[['clear','Selkeä','pilveä alle 40 %'],['high','Yläpilvi','yli 8 km'],['mid','Keskipilvi','3–8 km'],['low','Alapilvi','alle 3 km']].map(([k,n,x])=>`<li style="border-color:${rgb(k)}">${n}<small>${x}</small></li>`).join('');
 let raf=0;
 function setT(h,now){cur=h;$('t').value=Math.round(h);cancelAnimationFrame(raf);const a=shown,t=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(now||still){shown=h;paint();drawStations();ui();return}
  const f=n=>{const k=clamp((n-t)/260,0,1);shown=a+(h-a)*(1-(1-k)**2);paint();if(k<1)raf=requestAnimationFrame(f);else{shown=h;drawStations()}};raf=requestAnimationFrame(f);ui()}
 $('t').oninput=e=>{stop();setT(+e.target.value)};
 const stop=()=>{playing=false;$('play').textContent='Toista'};
-$('play').onclick=()=>{if(playing){stop();setT(Math.round(shown));return}if(!F)return;if(mode!=='cloud')setMode('cloud');playing=true;$('play').textContent='Pysäytä';cancelAnimationFrame(raf);if(cur>=48){shown=cur=0}let last=performance.now(),was=-1;stG.clearLayers();
+$('play').onclick=()=>{if(playing){stop();setT(Math.round(shown));return}if(!F)return;if(mode==='sat')setMode('cloud');playing=true;$('play').textContent='Pysäytä';cancelAnimationFrame(raf);if(cur>=48){shown=cur=0}let last=performance.now(),was=-1;stG.clearLayers();
  const f=n=>{if(!playing)return;shown=Math.min(shown+Math.min(n-last,100)/650,48);last=n;paint();const r=Math.round(shown);if(r!==was){was=cur=r;$('t').value=r;ui()}if(shown>=48)stop();else requestAnimationFrame(f)};requestAnimationFrame(f)};
 const press=(g,a,v)=>{for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset[a]===v)};
-function setMode(m){mode=m;press('modes','m',m);if(m==='sat'){stop();map.removeLayer(cloud);sat.setParams({_t:Math.floor(Date.now()/6e5)});sat.addTo(map)}else{map.removeLayer(sat);cloud.addTo(map);paint()}
- $('legend').hidden=m==='sat';say(m==='sat'?'Vaalea on korkeaa pilveä. Matala pilvi erottuu huonosti, katso myös asemien neliöt.':'');drawStations();fineBtn()}
-$('modes').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m)};
+const clouds=()=>[['clear','Selkeä','pilveä alle 40 %'],['high','Yläpilvi','yli 8 km'],['mid','Keskipilvi','3–8 km'],['low','Alapilvi','alle 3 km']].map(([k,n,x])=>`<li style="border-color:${rgb(k)}">${n}<small>${x}</small></li>`).join('');
+$('legend').innerHTML=clouds();
+function setMode(m){if(m===mode)return;mode=m;press('modes','m',m);if(m==='sat')stop();
+ for(const[k,l]of[['cloud',cloud],['aur',aurL],['sat',sat]])if(k!==m)map.removeLayer(l);
+ if(m==='sat')sat.setParams({_t:Math.floor(Date.now()/6e5)});(m==='sat'?sat:m==='aur'?aurL:cloud).addTo(map);
+ $('legend').hidden=m==='sat';if(m==='cloud')$('legend').innerHTML=clouds();if(m==='aur'&&Date.now()-ovAt>6e5)loadAurora();paint();
+ if(!busy)say(m==='sat'?'Vaalea on korkeaa pilveä. Matala pilvi erottuu huonosti, katso myös asemien neliöt.':'');drawStations();fineBtn()}
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;setMode(m);if(m==='aur')view('aurora');else if(m==='cloud'&&!document.querySelector('[data-view=aurora]').hidden)view('places')};
 $('regions').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const n=Object.values(on).filter(Boolean).length;if(on[r]&&n===3){for(const k in on)on[k]=k===r}else if(on[r]&&n===1){for(const k in on)on[k]=true}else on[r]=!on[r];
- regs();fitAll();ui();savePrefs()};
+ regs();fitAll();ui();list();savePrefs()};
 function regs(){for(const b of $('regions').children)b.setAttribute('aria-pressed',on[b.dataset.r]);drawMask();paint();labels();drawStations()}
-$('span').onchange=e=>{span=e.target.value;list()};
 $('extra').onchange=e=>{extra=e.target.checked;if(mode!=='cloud')setMode('cloud');paint();drawStations()};
-$('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;press('views','v',v);for(const x of document.querySelectorAll('[data-view]'))x.hidden=x.dataset.view!==v;document.querySelector('main').scrollTop=0};
+function view(v){press('views','v',v);for(const x of document.querySelectorAll('[data-view]'))x.hidden=x.dataset.view!==v;document.querySelector('main').scrollTop=0;if(v==='aurora')drawAur()}
+$('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view(v);if(v==='aurora')setMode('aur');else if(mode==='aur')setMode('cloud')};
 const base=$('base');base.innerHTML=[['fi','Suomi'],['se','Ruotsi'],['no','Norja']].map(([r,n])=>`<optgroup label="${n}">${PLACES.filter(p=>p.r===r).map(p=>`<option>${p.n}</option>`).join('')}</optgroup>`).join('');
-base.value=PLACES.some(p=>p.n===prefs.base)?prefs.base:'Rovaniemi';if(prefs.rad)$('rad').value=prefs.rad;if(!$('rad').value)$('rad').value='200';
-base.onchange=$('rad').onchange=()=>{list();savePrefs()};
-// seuraavan yön tunnit: ensimmäinen yhtenäinen jakso klo 17–06
-const nightH=()=>{const o=[];for(let h=0;h<HOURS;h++){const c=+clock(msAt(h)).slice(0,2),n=c>=17||c<6;if(n)o.push(h);else if(o.length)break}return o};
+base.value=PLACES.some(p=>p.n===prefs.base)?prefs.base:'Rovaniemi';if(prefs.drv)$('drv').value=prefs.drv;if(!$('drv').value)$('drv').value='3';
+// lähtöaika: seuraava kerta, kun kello on valittu (Suomen aikaa)
+const mins=ms=>{const[a,b]=clock(ms).split('.');return a*60+ +b};
+const depFrom=v=>{const[a,b]=v.split(':').map(Number),now=Math.floor(Date.now()/6e4)*6e4;let d=a*60+b-mins(now);if(d<-10)d+=1440;return now+d*6e4};
+const setDep=ms=>{DEP=ms;$('dep').value=clock(ms).replace('.',':')};
+{const m=mins(Date.now());setDep(prefs.dep>Date.now()-6e5&&prefs.dep<Date.now()+864e5?prefs.dep:m>=1080||m<240?Math.ceil(Date.now()/9e5)*9e5:depFrom('18:00'))}
+$('dep').onchange=e=>{if(!e.target.value){setDep(DEP);return}DEP=depFrom(e.target.value);list();savePrefs()};
+base.onchange=()=>{loadDrive();list();drawAur();savePrefs()};$('drv').onchange=()=>{list();savePrefs()};
+const dur=h=>{const m=Math.round(h*12)*5;return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`};
+// taivas ja revontulet kahden tunnin ajan perilletulosta
+function trip(p,b,dep){const w=drive(b,p),arr=dep+w.h*36e5,x=(arr-msAt(0))/36e5;if(x<-.5||x>46)return null;let v=0,rank=0,s,h=Math.round(Math.max(x,0));
+ for(let i=0;i<3;i++){const q=score(p,Math.min(h+i,48)),a=aurIdx(p.lat,p.lon,msAt(h+i));v+=q.v/3;rank+=q.rank*(a==null?.8:.55+.45*Math.min(a/5,1))/3;if(!i)s=q.s}
+ return{p,w,arr,h,v,s,rank:rank-.035*w.h,a:aurIdx(p.lat,p.lon,arr)}}
+const trips=(dep)=>{const b=PLACES.find(p=>p.n===base.value),m=+$('drv').value;return PLACES.filter(p=>on[p.r]).map(p=>trip(p,b,dep)).filter(x=>x&&x.w.h<=m+.05).sort((x,y)=>y.rank-x.rank)};
 function list(){
- if(!F)return;const h=Math.round(cur),b=PLACES.find(p=>p.n===base.value),R=+$('rad').value,N=nightH();
- let l=PLACES.filter(p=>on[p.r]).map(p=>({p,d:km(b.lat,b.lon,p.lat,p.lon)})).filter(x=>!R||x.d<=R);
- for(const x of l){if(span==='hour')Object.assign(x,score(x.p,h),{h});else{x.rank=-1;for(const q of N){if(!N.includes(q+1)&&N.length>1)continue;const a=score(x.p,q),c=N.length>1?score(x.p,q+1):a,r=(a.rank+c.rank)/2;if(r>x.rank)Object.assign(x,a,{h:q,rank:r,v:(a.v+c.v)/2})}}}
- l=l.sort((a,c)=>c.rank-a.rank).slice(0,6);
- const top=l[0],lit=span==='hour'&&l.length&&l.every(x=>x.dark<.05);
- $('besth').textContent=!l.length||lit||top.v<.35?'Ei hyvää paikkaa':`Paras paikka: ${top.p.n}`;
- $('list').innerHTML=l.map((x,i)=>{const k=kind(x.s.T,x.s.l,x.s.m,x.s.h);return`<li><button data-i="${i}"><u style="background:${rgb(k)}"></u><b>${x.p.n}</b><em>${pct(x.v)}</em><span>${span==='night'?`klo ${clock(msAt(x.h)).slice(0,2)}–${clock(msAt(Math.min(x.h+2,48))).slice(0,2)}, `:''}${NAMES[k]}${x.s.a<.65?', epävarma':''}</span><span>${Math.round(x.d)} km</span></button></li>`}).join('');
- for(const e of $('list').querySelectorAll('button'))e.onclick=()=>{const x=l[e.dataset.i];if(x.h!==Math.round(cur)){stop();setT(x.h)}pick(x.p);map.setView([x.p.lat,x.p.lon],Math.max(map.getZoom(),7.5))};
- $('note').textContent=!l.length?'Säteellä ei ole paikkoja valituilla alueilla. Suurenna sädettä.':lit?'Tähän aikaan on liian valoisaa. Siirrä aikaa iltaan tai valitse ensi yö.':top.v<.35?'Mikään paikka ei näytä nyt hyvältä. Kokeile toista aikaa tai laajempaa aluetta.':'Prosentti kertoo, kuinka suuri osa taivaasta on vapaana. Matka on linnuntietä.'}
-const kpAt=ms=>{if(!AUR.kp)return null;const s=ms/1000;let r=null;for(const[t,v]of AUR.kp)if(t<=s&&s<t+10800)r=v;return r};
+ if(!F)return;if(DEP<Date.now()-36e5)setDep(Math.ceil(Date.now()/9e5)*9e5);
+ const l=trips(DEP).slice(0,6),top=l[0],good=top&&top.v>=.35;
+ $('besth').textContent=good?`Paras paikka: ${top.p.n}`:'Ei hyvää paikkaa';
+ // etsitään samalla, olisiko jokin muu lähtöaika seuraavan vuorokauden aikana selvästi parempi
+ let alt=null;for(let i=0;i<24;i++){const d=Math.ceil(Date.now()/36e5)*36e5+i*36e5,x=trips(d)[0];if(x&&(!alt||x.rank>alt.x.rank+.01))alt={d,x}}
+ const day=fD.format(DEP)===fD.format(Date.now())?'tänään':'huomenna',P=$('plan');
+ P.textContent=good?`Lähdet ${day} klo ${clock(DEP)} ja olet perillä noin klo ${clock(top.arr)}. Taivaasta on silloin vapaana ${pct(top.v)}.`:`Lähtö ${day} klo ${clock(DEP)}: taivas on perillä pilvinen tai liian valoisa.`;
+ if(alt&&alt.x.v>=.35&&(!top||alt.x.rank>top.rank+.08)){const b=document.createElement('button');b.textContent=`Parempi lähtöaika: klo ${clock(alt.d)}, ${alt.x.p.n} ${pct(alt.x.v)}`;b.onclick=()=>{setDep(alt.d);list();savePrefs()};P.append(' ',b)}
+ $('list').innerHTML=l.map((x,i)=>{const k=kind(x.s.T,x.s.l,x.s.m,x.s.h);return`<li><button data-i="${i}"><u style="background:${rgb(k)}"></u><b>${x.p.n}</b><em>${pct(x.v)}</em><span>perillä ${clock(x.arr)}, ${NAMES[k]}${x.s.a<.65?', epävarma':''}</span><span>${x.w.h?`${x.w.ok?'':'noin '}${dur(x.w.h)}, ${Math.round(x.w.km)} km`:'lähtöpaikka'}</span></button></li>`}).join('');
+ for(const e of $('list').querySelectorAll('button'))e.onclick=()=>{const x=l[e.dataset.i];stop();setT(x.h);pick(x.p);map.setView([x.p.lat,x.p.lon],Math.max(map.getZoom(),7.5))};
+ $('note').textContent=!l.length?'Tällä ajoajalla ei ole paikkoja valituilla alueilla. Pidennä ajoaikaa.':'Prosentti on vapaan taivaan osuus kahden tunnin ajalta perilletulosta.'}
 const fi=(x,d=1)=>x.toLocaleString('fi-FI',{maximumFractionDigits:d});
 function drawAur(){
- const p=PLACES.find(q=>q.n===base.value),ms=D?msAt(Math.round(cur)):Date.now(),k=kpAt(ms);
- $('aur').innerHTML=[[k==null?'–':fi(k),'Kp klo '+clock(ms)],[AUR.bz==null?'–':fi(AUR.bz)+' nT','Bz nyt'],[AUR.v==null?'–':fi(AUR.v,0)+' km/s','aurinkotuuli nyt']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
- // revontuliovaalin eteläreuna NOAA:n Kp-taulukon mukaan, magneettinen leveys täällä noin maantieteellinen − 3°
- let t='Kp-ennustetta ei ole tälle ajalle.';
- if(k!=null){const d=p.lat-3-(66.5-2.05*k);t=d>=0?'Revontulia voi näkyä korkealla taivaalla.':d>-4?'Revontulet jäävät todennäköisesti matalalle pohjoiseen.':'Revontulet ovat epätodennäköisiä.';const e=sunEl(ms,p.lat,p.lon);if(e>-6)t+=' Tähän aikaan on kuitenkin liian valoisaa.';else if(e>-12)t+=' Taivas on vielä hämärä.'}
- if(AUR.bz!=null&&AUR.bz<=-5)t+=' Bz on selvästi miinuksella, mikä vahvistaa revontulia lähituntien aikana.';
- $('aurh').textContent=`Revontulet, ${p.n} klo ${clock(ms)}`;$('aurt').textContent=t}
+ const p=PLACES.find(q=>q.n===base.value),h=Math.round(cur),ms=D&&h?msAt(h):Date.now(),x=aurIdx(p.lat,p.lon,ms),k=kpAt(ms);
+ $('aurh').textContent=`${p.n} klo ${clock(ms)}`;
+ const e=k==null?0:edge(p.lat,p.lon,ms,k),el=sunEl(ms,p.lat,p.lon);
+ $('aurt').innerHTML=x==null?'Kp-ennustetta ei ole tälle ajalle.':`<span class="big">${fi(x)}</span>/ 10, ${word(x)}. ${x<1?'Revontulia tuskin näkyy.':e>=0?'Revontulet voivat näkyä korkealla taivaalla.':e>-4?'Revontulet jäävät todennäköisesti matalalle pohjoiseen.':'Revontulia tuskin näkyy näin etelässä.'}${el>-6?' Nyt on liian valoisaa.'.replace('Nyt',h?'Silloin':'Nyt'):el>-12?' Taivas on vielä hämärä.':''}`;
+ const kn=kpAt(Date.now()),r=nearR(p.lat,p.lon),o=OV&&live(Date.now())?ovAtP(p.lat,p.lon):null,row=(v,n,t)=>`<div><dt>${v}</dt><dd>${n}<small>${t}</small></dd></div>`;
+ $('idx').innerHTML=[
+  kn==null?'':row('Kp '+fi(kn),'Koko maapallon aktiivisuus',kn<3?'Rauhallista. Pohjoisessa näkyy silti usein revontulia.':kn<5?'Vilkasta. Revontulet ulottuvat etelämmäs.':'Geomagneettinen myrsky. Revontulia voi näkyä koko Suomessa.'),
+  r?row('R '+fi(r.r),`Magneettinen häiriö, ${esc(r.n)}`,`Revontulet ${r.r>=r.hi?'todennäköisiä':r.r>=r.lo?'mahdollisia':'epätodennäköisiä'} juuri nyt. Mahdollisia, kun R on yli ${fi(r.lo)}, ja todennäköisiä, kun se on yli ${fi(r.hi)}.`):'',
+  o==null?'':row(fi(o,0)+' %','Todennäköisyys paikan yläpuolella','NOAA:n malli noin tunnin päähän.'),
+  AUR.bz==null?'':row(fi(AUR.bz)+' nT','Aurinkotuulen Bz',AUR.bz<=-5?'Selvästi miinuksella: vahvistaa revontulia lähituntien aikana.':AUR.bz<0?'Hieman miinuksella: auttaa vähän.':'Ei miinuksella: ei vahvista revontulia nyt.'),
+  AUR.v==null?'':row(fi(AUR.v,0),'Aurinkotuulen nopeus, km/s',AUR.v<400?'Hidas.':AUR.v<550?'Tavallista nopeampi.':'Nopea: hyvä merkki.'),
+  GW==null?'':row(fi(GW,0)+' GW','Revontulien kokonaisteho',GW<20?'Heikko.':GW<50?'Kohtalainen.':'Voimakas.')].join('')||'<div><dd>Tietoja ei saatu haettua.</dd></div>';
+ const c=$('kp'),w=c.clientWidth,H=120,q=devicePixelRatio||1;if(!w||!D)return;c.width=w*q;c.height=H*q;const g=c.getContext('2d');g.scale(q,q);const L0=22,bw=(w-L0)/HOURS,y=v=>96-v*8.6;
+ g.font='13px "Alegreya Sans",Optima,sans-serif';g.strokeStyle='#33424d';g.fillStyle='#a9b6bb';for(const v of[0,5,10]){g.beginPath();g.moveTo(L0,y(v)+.5);g.lineTo(w,y(v)+.5);g.stroke();g.fillText(v,2,y(v)+4)}
+ for(let i=0;i<HOURS;i++){const v=aurIdx(p.lat,p.lon,msAt(i)),dk=darkF(sunEl(msAt(i),p.lat,p.lon)),X=L0+i*bw;if(v!=null){g.fillStyle=dk<.3?'#46555f':v>=6?'#eef5a3':'#35c78f';g.fillRect(X+.5,y(v),Math.max(bw-1,1),y(0)-y(v))}
+  if(i===h){g.fillStyle='#fff';g.fillRect(X+bw/2-1,8,2,88)}
+  const t=clock(msAt(i)).slice(0,2);if(+t%6===0&&i>0&&i<47){g.textAlign='center';g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,X+bw/2,113);g.textAlign='start'}}}
+$('kp').onclick=e=>{const r=e.target.getBoundingClientRect();stop();setT(clamp(Math.floor((e.clientX-r.left-22)/(r.width-22)*HOURS),0,48))};
 function drawVer(){
  if(!VER||!VER.n){$('ver').innerHTML='<p class="dim">Sääasemien havaintoja ei saatu, joten kaikki mallit ovat lähtöpainoillaan.</p>';return}
  const r=VER.m.filter(x=>x.all).map(x=>({...x,q:x.hit/x.all})).sort((a,b)=>b.q-a.q),row=(n,q,me)=>`<span${me?' class="me"':''}>${n}</span><span class="tr"><i style="width:${q*100}%"></i></span><span>${pct(q)}</span>`;
@@ -1075,16 +1158,16 @@ function drawStrip(){
  for(let i=0;i<HOURS;i++){const t=clock(msAt(i)).slice(0,2);if(+t%6||i<2||i>46)continue;g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,x(i),31)}}
 function pick(p,quiet){sel=p;p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);if(pin)pin.remove();$('home').hidden=true;pin=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'pin'}),interactive:false,zIndexOffset:900}).addTo(map);spot();drawAur();if(!quiet)document.querySelector('main').scrollTop=0}
 function spot(){
- const e=$('spot');e.hidden=!sel||!F;if(e.hidden)return;const p=sel,h=Math.round(cur),x=score(p,h),r=blendAt(p.loc,p.lat,p.lon,h+PAST,weights(ST,p.lat,p.lon)),s=x.s;
+ const e=$('spot');e.hidden=!sel||!F;if(e.hidden)return;const p=sel,h=Math.round(cur),x=score(p,h),r=blendAt(p.loc,p.lat,p.lon,h+PAST,weights(ST,p.lat,p.lon)),s=x.s,ix=aurIdx(p.lat,p.lon,h?msAt(h):Date.now());
  let bh=0,bv=-1;for(let i=0;i<HOURS;i++){const v=score(p,i).v;if(v>bv+.005){bv=v;bh=i}}
  let near=null,nd=60;for(const o of OBS){const d=km(p.lat,p.lon,o.lat,o.lon);if(d<nd){nd=d;near=o}}
  e.innerHTML=`<div class="sh"><h2>${esc(p.n)}</h2><button id="cl">Takaisin</button></div>
-<p>Klo ${clock(msAt(h))} ${x.dark<.05?'on liian valoisaa revontulille.':`taivaasta on vapaana <b>${pct(x.v)}</b>${s.a<.65?', mutta mallit ovat eri mieltä':''}.`}</p>
+<p>Klo ${clock(msAt(h))} ${x.dark<.05?'on liian valoisaa revontulille.':`taivaasta on vapaana <b>${pct(x.v)}</b>${s.a<.65?', mutta mallit ovat eri mieltä':''}.`}${ix==null?'':` Revontuli-indeksi on ${fi(ix)}/10 (${word(ix)}).`}</p>
 <canvas id="sky" role="img" aria-label="Alapilvi ${pct(s.l)}, keskipilvi ${pct(s.m)}, yläpilvi ${pct(s.h)}"></canvas>
 <p>${bv>.3?`Paras hetki on ${fW.format(msAt(bh))} klo ${clock(msAt(bh))}, näkyvissä ${pct(bv)}.`:'Seuraavan kahden vuorokauden aikana ei ole selvästi hyvää hetkeä.'}${near?` Lähin havainto (${esc(near.n)}) klo ${clock(near.o[0][0]*1000)}: pilveä ${pct(near.o[0][1])}.`:''}</p>
 <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(4)},${p.lon.toFixed(4)}">Ajoreitti</a>
 <details style="margin-top:16px"><summary>Pilvisyys malleittain</summary><div class="models">${r?`<span class="me">Oma ennuste</span><span class="tr"><i style="width:${r.T*100}%"></i></span><span>${pct(r.T)}</span>`+MODELS.map((m,i)=>r.vals[i][0]==null?'':`<span>${m.n}</span><span class="tr"><i style="width:${r.vals[i][0]*100}%"></i></span><span>${pct(r.vals[i][0])}</span>`).join(''):''}</div></details>`;
- $('cl').onclick=()=>{sel=null;pin?.remove();$('home').hidden=false;spot()};
+ $('cl').onclick=()=>{sel=null;pin?.remove();$('home').hidden=false;spot();drawAur()};
  // taivaan poikkileikkaus: korkeus pystyssä, 48 tuntia vaakana
  const c=$('sky'),w=c.clientWidth,H2=150,q=devicePixelRatio||1;c.width=w*q;c.height=H2*q;const g=c.getContext('2d');g.scale(q,q);const L0=52,bw=(w-L0)/HOURS,yk=k=>126-k*10;
  for(let i=0;i<HOURS;i++){const z=sample(p.loc,i),d=darkF(sunEl(msAt(i),p.lat,p.lon)),X=L0+i*bw;g.fillStyle=d>.5?'#0a0f13':'#3b4b56';g.fillRect(X,0,bw+.6,126);
@@ -1093,12 +1176,12 @@ function spot(){
  g.fillStyle='#a9b6bb';g.font='14px "Alegreya Sans",Optima,sans-serif';for(const k of[3,8])g.fillText(k+' km',4,yk(k)+5);g.fillText('0 km',4,126);g.fillText('12 km',4,14);
  for(let i=0;i<HOURS;i++){const t=clock(msAt(i));if(/^(00|06|12|18)/.test(t)&&L0+i*bw<w-16)g.fillText(+t.slice(0,2),L0+i*bw-3,144)}
  g.fillStyle='#fff';g.fillRect(L0+h*bw+bw/2-1,0,2,126)}
-function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTML=`<span>${h===0?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;list();drawAur();drawVer();drawStrip();spot();fineBtn()}
+function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTML=`<span>${h===0?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;drawAur();drawVer();drawStrip();spot();fineBtn()}
 /* ---------- käynnistys ---------- */
 regs();fitAll();labels();load();
-new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot()}}).observe($('mapbox'));
+new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot();drawAur()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(F){drawStrip();spot()}});
-const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||Date.now()-D.saved>TTL)load()};
+const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};
 document.addEventListener('visibilitychange',again);setInterval(again,6e4);addEventListener('online',()=>load());
 }
 </script>
