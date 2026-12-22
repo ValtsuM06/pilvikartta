@@ -257,9 +257,38 @@ if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
 const fitAll=()=>{const b=L.latLngBounds([]);rings.forEach((r,i)=>{if(on[Object.keys(GEO)[i]])b.extend(r.getBounds())});map.fitBounds(b,{paddingTopLeft:[4,4],paddingBottomRight:[4,innerWidth<900?26:4]})};
-map.on('zoomend',()=>{labels();fineBtn()});map.on('moveend',()=>fineBtn());
+map.on('zoomend',()=>{labels();fineBtn();drawOwn()});map.on('moveend',()=>fineBtn());
 map.on('click',e=>{if(!D)return;let b=null,bd=26;for(const p of PLACES)if(on[p.r]){const q=map.latLngToContainerPoint([p.lat,p.lon]).distanceTo(e.containerPoint);if(q<bd){bd=q;b=p}}
  const{lat,lng}=e.latlng;if(!b){if(!regionOf(lat,lng))return;b={n:'Valittu kohta',lat,lon:lng,r:regionOf(lat,lng)};b.loc=locate(lat,lng);b.locN=locate(Math.min(lat+.32,71.2),lng)}pick(b)});
+/* omat katselupaikat: tallessa vain tässä laitteessa */
+const OK='pilvikartta-omat',ownG=L.layerGroup().addTo(map);let OWN={v:true,l:[]};
+try{const o=JSON.parse(localStorage.getItem(OK));if(o&&Array.isArray(o.l))OWN=o}catch(e){}
+const okC=(a,o)=>typeof a==='number'&&typeof o==='number'&&a>=54&&a<=72&&o>=0&&o<=45;
+function parseList(t){
+ const out=[],seen=new Set,add=(a,o,n,x)=>{if(!okC(a,o))return;const k=a.toFixed(5)+','+o.toFixed(5);if(seen.has(k))return;seen.add(k);out.push([+a.toFixed(5),+o.toFixed(5),String(n||'').slice(0,120),String(x||'').slice(0,400)])};
+ let j=null;try{j=JSON.parse(t.replace(/^\uFEFF?\s*\)\]\}'/,''))}catch(e){}
+ if(j){
+  if(Array.isArray(j.features)){for(const f of j.features){const c=f.geometry&&f.geometry.coordinates,p=f.properties||{};if(c)add(+c[1],+c[0],p.name||p.Title||(p.location||{}).name,p.description||p.Comment)}return out}
+  // Google Mapsin lista: kohde = [.., [.. [null,null,lat,lon] ..], nimi, muistiinpano]
+  const coord=(x,d)=>{if(!Array.isArray(x)||d>4)return null;if(x.length>=4&&x[0]==null&&x[1]==null&&okC(x[2],x[3]))return[x[2],x[3]];for(const y of x){const c=coord(y,d+1);if(c)return c}return null};
+  const walk=x=>{if(!Array.isArray(x))return;if(Array.isArray(x[1])&&(typeof x[2]==='string'||x[2]===null)){const c=coord(x[1],0);if(c){add(c[0],c[1],x[2],typeof x[3]==='string'?x[3]:'');return}}if(x.length>=4&&x[0]==null&&x[1]==null&&okC(x[2],x[3])){add(x[2],x[3]);return}x.forEach(walk)};
+  walk(j);return out}
+ if(/<kml/i.test(t)){const d=new DOMParser().parseFromString(t,'text/xml'),g=(e,n)=>e.getElementsByTagNameNS('*',n)[0]?.textContent.trim()||'';for(const e of d.getElementsByTagNameNS('*','Placemark')){const c=g(e,'coordinates').split(/[\s,]+/).map(Number);add(c[1],c[0],g(e,'name'),g(e,'description'))}return out}
+ for(const l of t.split(/\r?\n/)){const m=l.match(/(-?\d{2}\.\d{3,})\s*[,;| ]\s*(-?\d{1,2}\.\d{3,})/);if(m)add(+m[1],+m[2],l.split(/[,;|]/)[0].replace(/[\d."]+/g,'').trim())}
+ return out}
+const ownPt=([lat,lon,n,x])=>{let b=null,d=1e9;for(const p of PLACES){const q=km(lat,lon,p.lat,p.lon);if(q<d){d=q;b=p}}const t=`${Math.round(d)} km, ${b.n}`;return{lat,lon,x,own:true,near:t,n:!n||/^(lisätty merkki|dropped pin|pudotettu)/i.test(n)?`Katselupaikka, ${t}`:n,r:b.r}};
+function drawOwn(){
+ ownG.clearLayers();const n=OWN.l.length,z=map.getZoom(),q=z<6?6:z<8?9:13;
+ $('ownT').hidden=!n;$('ownT').setAttribute('aria-pressed',OWN.v);$('ownV').checked=OWN.v;$('ownC').hidden=$('ownX').hidden=!n;$('ownB').textContent=n?'Vaihda lista':'Tuo lista tiedostosta';
+ $('ownS').textContent=n?`${n} paikkaa tallennettu. Paina paikkaa kartalla, niin näet sen pilvet ja ajoreitin.`:'Tuo oma lista revontulien katselupaikoista, niin ne näkyvät kartalla.';
+ if(OWN.v)for(const o of OWN.l)L.marker([o[0],o[1]],{icon:L.divIcon({className:'own',iconSize:[q,q]}),keyboard:false}).on('click',()=>{if(F)pick(ownPt(o))}).addTo(ownG)}
+const saveOwn=()=>{try{localStorage.setItem(OK,JSON.stringify(OWN));return true}catch(e){return false}};
+const showOwn=v=>{OWN.v=v;saveOwn();drawOwn()};
+$('ownT').onclick=()=>showOwn(!OWN.v);$('ownV').onchange=e=>showOwn(e.target.checked);
+$('ownX').onclick=()=>{if($('ownX').dataset.sure){OWN={v:true,l:[]};saveOwn();drawOwn();delete $('ownX').dataset.sure;$('ownX').textContent='Poista lista'}else{$('ownX').dataset.sure=1;$('ownX').textContent='Vahvista poisto'}};
+$('ownF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let l=[];try{l=parseList(await f.text())}catch(x){console.warn(x)}
+ if(!l.length){$('ownS').textContent='Tiedostosta ei löytynyt paikkoja. Tarkista, että valitsit oikean tiedoston.';return}
+ OWN={v:true,l};const ok=saveOwn();drawOwn();if(!ok)$('ownS').textContent=`${l.length} paikkaa näkyy kartalla, mutta niitä ei voitu tallentaa tähän selaimeen.`};
 /* tarkennus */
 let fineN=0;
 const fineBtn=()=>{$('fine').hidden=!(D&&!D.partial&&mode==='cloud'&&map.getZoom()>=7.5&&finePts().length>5)};
@@ -355,12 +384,14 @@ function spot(){
  const e=$('spot');e.hidden=!sel||!F;if(e.hidden)return;const p=sel,h=Math.round(cur),x=score(p,h),r=blendAt(p.loc,p.lat,p.lon,h+PAST,weights(ST,p.lat,p.lon)),s=x.s,ix=aurIdx(p.lat,p.lon,h?msAt(h):Date.now());
  let bh=0,bv=-1;for(let i=0;i<HOURS;i++){const v=score(p,i).v;if(v>bv+.005){bv=v;bh=i}}
  let near=null,nd=60;for(const o of OBS){const d=km(p.lat,p.lon,o.lat,o.lon);if(d<nd){nd=d;near=o}}
+ const nr=p.own||!OWN.v?[]:OWN.l.map(o=>[o,km(p.lat,p.lon,o[0],o[1])]).filter(o=>o[1]<40).sort((a,b)=>a[1]-b[1]).slice(0,4).map(o=>[ownPt(o[0]),o[1]]);
  e.innerHTML=`<div class="sh"><h2>${esc(p.n)}</h2><button id="cl">Takaisin</button></div>
-<p>Klo ${clock(msAt(h))} ${x.dark<.05?'on liian valoisaa revontulille.':`taivaasta on vapaana <b>${pct(x.v)}</b>${s.a<.65?', mutta mallit ovat eri mieltä':''}.`}${ix==null?'':` Revontuli-indeksi on ${fi(ix)}/10 (${word(ix)}).`}</p>
+${p.own?`<p class="dim">${p.n.startsWith('Katselupaikka')?'':esc(p.near)+'. '}${esc(p.x||'')}</p>`:''}<p>Klo ${clock(msAt(h))} ${x.dark<.05?'on liian valoisaa revontulille.':`taivaasta on vapaana <b>${pct(x.v)}</b>${s.a<.65?', mutta mallit ovat eri mieltä':''}.`}${ix==null?'':` Revontuli-indeksi on ${fi(ix)}/10 (${word(ix)}).`}</p>
 <canvas id="sky" role="img" aria-label="Alapilvi ${pct(s.l)}, keskipilvi ${pct(s.m)}, yläpilvi ${pct(s.h)}"></canvas>
 <p>${bv>.3?`Paras hetki on ${fW.format(msAt(bh))} klo ${clock(msAt(bh))}, näkyvissä ${pct(bv)}.`:'Seuraavan kahden vuorokauden aikana ei ole selvästi hyvää hetkeä.'}${near?` Lähin havainto (${esc(near.n)}) klo ${clock(near.o[0][0]*1000)}: pilveä ${pct(near.o[0][1])}.`:''}</p>
-<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(4)},${p.lon.toFixed(4)}">Ajoreitti</a>
+<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(4)},${p.lon.toFixed(4)}">Ajoreitti</a>${nr.length?`<h2 class="sub">Omat paikat lähellä</h2><ul class="near">${nr.map((o,i)=>`<li><button data-o="${i}"><span>${esc(o[0].n.startsWith('Katselupaikka')?'Katselupaikka '+(i+1):o[0].n)}</span><span class="dim">${Math.round(o[1])} km</span></button></li>`).join('')}</ul>`:''}
 <details style="margin-top:16px"><summary>Pilvisyys malleittain</summary><div class="models">${r?`<span class="me">Oma ennuste</span><span class="tr"><i style="width:${r.T*100}%"></i></span><span>${pct(r.T)}</span>`+MODELS.map((m,i)=>r.vals[i][0]==null?'':`<span>${m.n}</span><span class="tr"><i style="width:${r.vals[i][0]*100}%"></i></span><span>${pct(r.vals[i][0])}</span>`).join(''):''}</div></details>`;
+ for(const q of e.querySelectorAll('[data-o]'))q.onclick=()=>{const o=nr[q.dataset.o][0];pick(o);map.setView([o.lat,o.lon],Math.max(map.getZoom(),10))};
  $('cl').onclick=()=>{sel=null;pin?.remove();$('home').hidden=false;spot();drawAur()};
  // taivaan poikkileikkaus: korkeus pystyssä, 48 tuntia vaakana
  const c=$('sky'),w=c.clientWidth,H2=150,q=devicePixelRatio||1;c.width=w*q;c.height=H2*q;const g=c.getContext('2d');g.scale(q,q);const L0=52,bw=(w-L0)/HOURS,yk=k=>126-k*10;
@@ -372,7 +403,7 @@ function spot(){
  g.fillStyle='#fff';g.fillRect(L0+h*bw+bw/2-1,0,2,126)}
 function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTML=`<span>${h===0?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;drawAur();drawVer();drawStrip();spot();fineBtn()}
 /* ---------- käynnistys ---------- */
-regs();fitAll();labels();load();
+regs();fitAll();labels();drawOwn();load();
 new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot();drawAur()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(F){drawStrip();spot()}});
 const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};
