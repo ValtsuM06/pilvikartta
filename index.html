@@ -777,7 +777,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <div id="over"><div class="tabs" id="modes" role="group" aria-label="Kartan sisältö"><button data-m="cloud" aria-pressed="true">Pilvet</button><button data-m="aur" aria-pressed="false">Revontulet</button><button data-m="sat" aria-pressed="false">Satelliitti</button></div><button id="fine" hidden>Tarkenna</button></div>
 <ul id="legend"></ul></div>
 <div id="time"><div id="when"><span></span></div><button id="play">Toista</button>
-<div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="1" value="0" aria-label="Ennusteen kellonaika"></div></div>
+<div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="0.5" value="0" aria-label="Ennusteen kellonaika"></div></div>
 <main>
 <section id="spot" hidden></section>
 <div id="home">
@@ -792,7 +792,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <div class="act"><button id="ownX" hidden>Poista tästä laitteesta</button><label class="file"><span>Tuo tiedostosta</span><input type="file" id="ownF"></label></div>
 </section>
 <section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p>
-<canvas id="kp" role="img" aria-label="Revontuli-indeksi tunneittain"></canvas><p class="dim">Indeksi tunneittain. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
+<canvas id="kp" role="img" aria-label="Revontuli-indeksi puolen tunnin välein"></canvas><p class="dim">Indeksi puolen tunnin välein. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
 <h2 class="sub">Aktiivisuus nyt</h2><dl id="idx"></dl><p><a href="https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa">Ilmatieteen laitoksen revontulisivu</a> näyttää viralliset mittaukset Suomesta.</p></section>
 <section data-view="acc" hidden><h2>Mallien osuvuus juuri nyt</h2><div id="ver"></div>
 <label class="chk"><input type="checkbox" id="extra"> Näytä kartalla sääasemat ja epävarmat alueet</label><p class="dim">Asemat ovat neliöitä: vihreä on selkeä, tumma pilvinen. Epävarmat alueet näkyvät vinoviivoina.</p>
@@ -802,6 +802,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <p>Paras paikka valitaan lähtöaikasi mukaan. Ajoaika lasketaan maanteitä pitkin, ja taivas arvioidaan kahden tunnin ajalta siitä, kun olet perillä. Sijoitusta laskevat erimieliset mallit, heikompi revontuliennuste ja pitkä ajomatka. Ajoajassa ei ole mukana taukoja eikä talvikeliä.</p>
 <p>Revontuli-indeksi (0–10) on tämän sovelluksen oma arvio. Se perustuu NOAA:n Kp-ennusteeseen, paikan magneettiseen leveyteen ja kellonaikaan. Nykyhetken arviossa on mukana myös NOAA:n OVATION-malli. Se ei huomioi pilviä.</p>
 <p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 50 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
+<p>Säämallit antavat arvon tunnin välein. Puolen tunnin arvot lasketaan kahden tunnin väliltä.</p>
 <p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
 <p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a> (CC BY 4.0), <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Ajoajat <a href="https://project-osrm.org/">OSRM</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </details>
@@ -852,7 +853,7 @@ const darkF=el=>clamp((-el-6)/6,0,1);
 let DEP=0,OV=null,GW=null,DR={};
 let D=null;      // {t0,saved,pts:[{lat,lon}],raw:Uint8Array[pt][model][var][time]}
 let OBS=[],AUR={},F=null,VER=null,tri=null;
-let cur=0,shown=0,mode='cloud',span='night',extra=false,sel=null,playing=false,busy=false;
+let cur=0,shown=0,mode='cloud',extra=false,sel=null,playing=false,busy=false;
 const on={fi:true,se:true,no:true};
 let prefs={};try{prefs=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify({on,base:$('base').value,drv:$('drv').value,dep:DEP}))}catch(e){}};
@@ -930,7 +931,7 @@ const restore=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(!j)retur
 async function load(force){
  if(busy)return;busy=true;
  try{
-  if(!D){const c=restore();if(c){D=c;rebuild(true)}}
+  if(!D){const c=restore();if(c){D=c;cur=shown=nowH();$('t').value=cur;rebuild(true)}}
   const fresh=D&&!D.partial&&D.t0===hourNow()&&Date.now()-D.saved<TTL;
   if(!D)say('Haetaan havaintoja sääasemilta',.05);
   const ap=loadAurora();loadDrive();
@@ -938,8 +939,8 @@ async function load(force){
   if(D)rebuild();
   if(!fresh||force){
    const t0=hourNow(),pts=choosePts();say('Haetaan kahdeksan säämallia',.1);
-   const raw=await fetchModels(pts,t0,p=>say('Haetaan kahdeksan säämallia',.1+.9*p),D&&!D.partial?null:(q,u)=>{D={t0,saved:Date.now(),pts:q,raw:u,partial:true};rebuild(true)});
-   const keep=shown+(D?D.t0:t0)/3600;D={t0,saved:Date.now(),pts,raw};store();rebuild(true);if(shown)setT(clamp(Math.round(keep-t0/3600),0,48),true)}
+   const raw=await fetchModels(pts,t0,p=>say('Haetaan kahdeksan säämallia',.1+.9*p),D&&!D.partial?null:(q,u)=>{D={t0,saved:Date.now(),pts:q,raw:u,partial:true};cur=shown=nowH();$('t').value=cur;rebuild(true)});
+   const was=D&&isNow(cur),keep=shown+(D?D.t0:t0)/3600;D={t0,saved:Date.now(),pts,raw};store();rebuild(true);setT(was||!shown?nowH():clamp(half(keep-t0/3600),0,48),true)}
   say('');await ap
  }catch(e){console.warn(e);say(D?`Uusin haku ei onnistunut. Näytössä klo ${clock(D.saved)} haetut tiedot.`:'Säätietoja ei saatu haettua. Tarkista verkkoyhteys.',null,true)}
  finally{busy=false}}
@@ -981,10 +982,11 @@ function fit(r,T){T=clamp(T,0,1);const t=Math.min(T,.995),c=1-(1-r.l)*(1-r.m)*(1
 function residuals(st,skip){return st.filter(s=>s!==skip&&s.res!=null)}
 const corr=(rs,lat,lon)=>{let a=0,b=.5;for(const s of rs){const k=Math.exp(-((km(lat,lon,s.lat,s.lon)/45)**2));a+=k*s.res;b+=k}return a/b};
 const agree=(r)=>{const side=r.T>=.5;let a=0,b=0,n=0,all=0;r.w.forEach((w,m)=>{if(!w)return;const s=(r.vals[m][0]>=.5)===side;b+=w;all++;if(s){a+=w;n++}});return{a:b?a/b:0,n,all}};
-let first=true,ST=[],RS=[],lastObsH=PAST;
+let ST=[],RS=[],lastObsH=PAST;
 function blendAt(loc,lat,lon,h,sk){ // h indeksinä mukaan lukien menneet tunnit
  const r=mix(MODELS.map((_,m)=>modelAt(loc,m,h)),sk,h-lastObsH);if(!r)return null;
  fit(r,r.T+corr(RS,lat,lon)*Math.exp(-Math.max(h-lastObsH,0)/2.5));const g=agree(r);r.a=g.a;r.n=g.n;r.all=g.all;return r}
+function blendT(loc,lat,lon,h,sk){const a=Math.floor(h),g=h-a,r=blendAt(loc,lat,lon,a,sk);if(!g||!r)return r;const z=blendAt(loc,lat,lon,a+1,sk);if(!z)return r;r.T+=(z.T-r.T)*g;r.vals=r.vals.map((v,m)=>v[0]==null?v:z.vals[m][0]==null?v:[v[0]+(z.vals[m][0]-v[0])*g]);return r}
 function rebuild(geo){
  if(!D)return;
  for(const p of D.pts){p.x=px(p.lon);p.y=py(p.lat)}
@@ -1002,9 +1004,11 @@ function rebuild(geo){
  D.pts.forEach((p,i)=>{const sk=weights(ST,p.lat,p.lon),loc=[[i,1]];let last=null;for(let h=0;h<HOURS;h++){const r=blendAt(loc,p.lat,p.lon,h+PAST,sk)||last;if(!r)continue;last=r;const f=F[h];f.T[i]=r.T;f.l[i]=r.l;f.m[i]=r.m;f.h[i]=r.h;f.a[i]=r.a}});
  for(const p of PLACES){p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);p.tl=null}
  if(geo||!RX)raster();
- if(first){first=false;const b=PLACES.find(q=>q.n===$('base').value);if(darkF(sunEl(msAt(0),b.lat,b.lon))>=.05){span='hour';$('span').value=span}}
  paint();drawStations();ui();list()}
-const sample=(loc,h)=>{const f=F[h],o={T:0,l:0,m:0,h:0,a:0};for(const[i,k]of loc)for(const q in o)o[q]+=f[q][i]*k;return o};
+const half=x=>Math.round(x*2)/2;
+// "nyt" on kuluva puolituntinen
+const nowH=()=>D?clamp(Math.floor((Date.now()/1000-D.t0)/1800)/2,0,48):0,isNow=h=>half(h)===nowH();
+const sample=(loc,h)=>{const o={T:0,l:0,m:0,h:0,a:0},a=Math.floor(h),g=h-a,A=F[a],Z=F[Math.min(a+1,48)];for(const[i,k]of loc)for(const q in o)o[q]+=(A[q][i]+(Z[q][i]-A[q][i])*g)*k;return o};
 const vis=s=>(1-s.l)*(1-s.m)*(1-.5*s.h);
 const msAt=h=>(D.t0+h*3600)*1000;
 const score=(p,h)=>{const s=sample(p.loc,h),v=.7*vis(s)+.3*vis(sample(p.locN,h)),d=darkF(sunEl(msAt(h),p.lat,p.lon));return{s,v:v*d,dark:d,rank:v*d*(.75+.25*s.a)}};
@@ -1023,7 +1027,7 @@ const word=x=>x<2?'hyvin heikko':x<4?'heikko':x<6?'kohtalainen':x<8?'hyvä':'eri
 const AB={w:-20,e:62,s:57,n:77},AW=330,AY=my(AB.n),AH=Math.round((AY-my(AB.s))/((AB.e-AB.w)*rad)*AW),ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ax=ac.getContext('2d'),ai=ax.createImageData(AW,AH);
 const aLat=Array.from({length:AH},(_,y)=>(2*Math.atan(Math.exp(AY-(y+.5)/AH*(AY-my(AB.s))))-Math.PI/2)/rad),aLon=Array.from({length:AW},(_,x)=>AB.w+(x+.5)/AW*(AB.e-AB.w));
 function paintAur(){
- const ms=D?msAt(shown)+(Math.round(shown)===0?Date.now()-msAt(0):0):Date.now(),k=kpAt(ms),lv=live(ms),d=ai.data;d.fill(0);
+ const ms=D&&!isNow(shown)?msAt(shown):Date.now(),k=kpAt(ms),lv=live(ms),d=ai.data;d.fill(0);
  if(lv||k!=null)for(let y=0;y<AH;y++)for(let x=0;x<AW;x++){let s;if(lv)s=Math.sqrt(ovAtP(aLat[y],aLon[x])/100);else{const e=edge(aLat[y],aLon[x],ms,k),z=(e-3.5)/3.3;s=amp(k)*Math.exp(-z*z)}
   if(s<.04)continue;const o=(y*AW+x)*4,q=clamp((s-.35)/.55,0,1);d[o]=53+q*185;d[o+1]=199+q*46;d[o+2]=143+q*20;d[o+3]=clamp((s-.04)*300,0,225)}
  ax.putImageData(ai,0,0);
@@ -1072,7 +1076,7 @@ const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaj
 function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&(z>=4.5||z>=3.5&&main.has(p.n))||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
 function drawStations(){stG.clearLayers();
  if(mode==='aur')return;
-if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
+if(mode==='cloud'&&(!extra||!isNow(shown)))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
 const fitAll=()=>{const b=L.latLngBounds([]);rings.forEach((r,i)=>{if(on[Object.keys(GEO)[i]])b.extend(r.getBounds())});map.fitBounds(b,{paddingTopLeft:[4,4],paddingBottomRight:[4,innerWidth<900?26:4]})};
@@ -1132,13 +1136,13 @@ const fmt=o=>new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',...o}),
 const clock=ms=>fC.format(ms), pct=x=>Math.round(x*100)+' %';
 const rgb=k=>`rgb(${COL[k]})`;
 let raf=0;
-function setT(h,now){cur=h;$('t').value=Math.round(h);cancelAnimationFrame(raf);const a=shown,t=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function setT(h,now){cur=h;$('t').value=half(h);cancelAnimationFrame(raf);const a=shown,t=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(now||still){shown=h;paint();drawStations();ui();return}
  const f=n=>{const k=clamp((n-t)/260,0,1);shown=a+(h-a)*(1-(1-k)**2);paint();if(k<1)raf=requestAnimationFrame(f);else{shown=h;drawStations()}};raf=requestAnimationFrame(f);ui()}
 $('t').oninput=e=>{stop();setT(+e.target.value)};
 const stop=()=>{playing=false;$('play').textContent='Toista'};
-$('play').onclick=()=>{if(playing){stop();setT(Math.round(shown));return}if(!F)return;if(mode==='sat')setMode('cloud');playing=true;$('play').textContent='Pysäytä';cancelAnimationFrame(raf);if(cur>=48){shown=cur=0}let last=performance.now(),was=-1;stG.clearLayers();
- const f=n=>{if(!playing)return;shown=Math.min(shown+Math.min(n-last,100)/650,48);last=n;paint();const r=Math.round(shown);if(r!==was){was=cur=r;$('t').value=r;ui()}if(shown>=48)stop();else requestAnimationFrame(f)};requestAnimationFrame(f)};
+$('play').onclick=()=>{if(playing){stop();setT(half(shown));return}if(!F)return;if(mode==='sat')setMode('cloud');playing=true;$('play').textContent='Pysäytä';cancelAnimationFrame(raf);if(cur>=48){shown=cur=nowH()}let last=performance.now(),was=-1;stG.clearLayers();
+ const f=n=>{if(!playing)return;shown=Math.min(shown+Math.min(n-last,100)/650,48);last=n;paint();const r=half(shown);if(r!==was){was=cur=r;$('t').value=r;ui()}if(shown>=48)stop();else requestAnimationFrame(f)};requestAnimationFrame(f)};
 const press=(g,a,v)=>{for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset[a]===v)};
 const clouds=()=>[['clear','Selkeä','pilveä alle 40 %'],['high','Yläpilvi','yli 8 km'],['mid','Keskipilvi','3–8 km'],['low','Alapilvi','alle 3 km']].map(([k,n,x])=>`<li style="border-color:${rgb(k)}">${n}<small>${x}</small></li>`).join('');
 $('legend').innerHTML=clouds();
@@ -1165,8 +1169,8 @@ $('dep').onchange=e=>{if(!e.target.value){setDep(DEP);return}DEP=depFrom(e.targe
 base.onchange=()=>{loadDrive();list();drawAur();savePrefs()};$('drv').onchange=()=>{list();savePrefs()};
 const dur=h=>{const m=Math.round(h*12)*5;return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`};
 // taivas ja revontulet kahden tunnin ajan perilletulosta
-function trip(p,b,dep){const w=drive(b,p),arr=dep+w.h*36e5,x=(arr-msAt(0))/36e5;if(x<-.5||x>46)return null;let v=0,rank=0,s,h=Math.round(Math.max(x,0));
- for(let i=0;i<3;i++){const q=score(p,Math.min(h+i,48)),a=aurIdx(p.lat,p.lon,msAt(h+i));v+=q.v/3;rank+=q.rank*(a==null?.8:.55+.45*Math.min(a/5,1))/3;if(!i)s=q.s}
+function trip(p,b,dep){const w=drive(b,p),arr=dep+w.h*36e5,x=(arr-msAt(0))/36e5;if(x<-.5||x>46)return null;let v=0,rank=0,s,h=half(Math.max(x,0));
+ for(let i=0;i<5;i++){const q=score(p,Math.min(h+i/2,48)),a=aurIdx(p.lat,p.lon,msAt(h+i/2));v+=q.v/5;rank+=q.rank*(a==null?.8:.55+.45*Math.min(a/5,1))/5;if(!i)s=q.s}
  return{p,w,arr,h,v,s,rank:rank-.035*w.h,a:aurIdx(p.lat,p.lon,arr)}}
 const trips=(dep)=>{const b=PLACES.find(p=>p.n===base.value),m=+$('drv').value;return PLACES.filter(p=>on[p.r]).map(p=>trip(p,b,dep)).filter(x=>x&&x.w.h<=m+.05).sort((x,y)=>y.rank-x.rank)};
 function list(){
@@ -1174,7 +1178,7 @@ function list(){
  const l=trips(DEP).slice(0,6),top=l[0],good=top&&top.v>=.35;
  $('besth').textContent=good?`Paras paikka: ${top.p.n}`:'Ei hyvää paikkaa';
  // etsitään samalla, olisiko jokin muu lähtöaika seuraavan vuorokauden aikana selvästi parempi
- let alt=null;for(let i=0;i<24;i++){const d=Math.ceil(Date.now()/36e5)*36e5+i*36e5,x=trips(d)[0];if(x&&(!alt||x.rank>alt.x.rank+.01))alt={d,x}}
+ let alt=null;for(let i=0;i<48;i++){const d=Math.ceil(Date.now()/18e5)*18e5+i*18e5,x=trips(d)[0];if(x&&(!alt||x.rank>alt.x.rank+.01))alt={d,x}}
  const day=fD.format(DEP)===fD.format(Date.now())?'tänään':'huomenna',P=$('plan');
  P.textContent=good?`Lähdet ${day} klo ${clock(DEP)} ja olet perillä noin klo ${clock(top.arr)}. Taivaasta on silloin vapaana ${pct(top.v)}.`:`Lähtö ${day} klo ${clock(DEP)}: taivas on perillä pilvinen tai liian valoisa.`;
  if(alt&&alt.x.v>=.35&&(!top||alt.x.rank>top.rank+.08)){const b=document.createElement('button');b.textContent=`Parempi lähtöaika: klo ${clock(alt.d)}, ${alt.x.p.n} ${pct(alt.x.v)}`;b.onclick=()=>{setDep(alt.d);list();savePrefs()};P.append(' ',b)}
@@ -1183,10 +1187,10 @@ function list(){
  $('note').textContent=!l.length?'Tällä ajoajalla ei ole paikkoja valituilla alueilla. Pidennä ajoaikaa.':'Prosentti on vapaan taivaan osuus kahden tunnin ajalta perilletulosta.'}
 const fi=(x,d=1)=>x.toLocaleString('fi-FI',{maximumFractionDigits:d});
 function drawAur(){
- const p=PLACES.find(q=>q.n===base.value),h=Math.round(cur),ms=D&&h?msAt(h):Date.now(),x=aurIdx(p.lat,p.lon,ms),k=kpAt(ms);
+ const p=PLACES.find(q=>q.n===base.value),h=half(cur),nw=!D||isNow(h),ms=nw?Date.now():msAt(h),x=aurIdx(p.lat,p.lon,ms),k=kpAt(ms);
  $('aurh').textContent=`${p.n} klo ${clock(ms)}`;
  const e=k==null?0:edge(p.lat,p.lon,ms,k),el=sunEl(ms,p.lat,p.lon);
- $('aurt').innerHTML=x==null?'Kp-ennustetta ei ole tälle ajalle.':`<span class="big">${fi(x)}</span>/ 10, ${word(x)}. ${x<1?'Revontulia tuskin näkyy.':e>=0?'Revontulet voivat näkyä korkealla taivaalla.':e>-4?'Revontulet jäävät todennäköisesti matalalle pohjoiseen.':'Revontulia tuskin näkyy näin etelässä.'}${el>-6?' Nyt on liian valoisaa.'.replace('Nyt',h?'Silloin':'Nyt'):el>-12?' Taivas on vielä hämärä.':''}`;
+ $('aurt').innerHTML=x==null?'Kp-ennustetta ei ole tälle ajalle.':`<span class="big">${fi(x)}</span>/ 10, ${word(x)}. ${x<1?'Revontulia tuskin näkyy.':e>=0?'Revontulet voivat näkyä korkealla taivaalla.':e>-4?'Revontulet jäävät todennäköisesti matalalle pohjoiseen.':'Revontulia tuskin näkyy näin etelässä.'}${el>-6?' Nyt on liian valoisaa.'.replace('Nyt',nw?'Nyt':'Silloin'):el>-12?' Taivas on vielä hämärä.':''}`;
  const kn=kpAt(Date.now()),o=OV&&live(Date.now())?ovAtP(p.lat,p.lon):null,row=(v,n,t)=>`<div><dt>${v}</dt><dd>${n}<small>${t}</small></dd></div>`;
  $('idx').innerHTML=[
   kn==null?'':row('Kp '+fi(kn),'Koko maapallon aktiivisuus',kn<3?'Rauhallista. Pohjoisessa näkyy silti usein revontulia.':kn<5?'Vilkasta. Revontulet ulottuvat etelämmäs.':'Geomagneettinen myrsky. Revontulia voi näkyä koko Suomessa.'),
@@ -1194,12 +1198,12 @@ function drawAur(){
   AUR.bz==null?'':row(fi(AUR.bz)+' nT','Aurinkotuulen Bz',AUR.bz<=-5?'Selvästi miinuksella: vahvistaa revontulia lähituntien aikana.':AUR.bz<0?'Hieman miinuksella: auttaa vähän.':'Ei miinuksella: ei vahvista revontulia nyt.'),
   AUR.v==null?'':row(fi(AUR.v,0),'Aurinkotuulen nopeus, km/s',AUR.v<400?'Hidas.':AUR.v<550?'Tavallista nopeampi.':'Nopea: hyvä merkki.'),
   GW==null?'':row(fi(GW,0)+' GW','Revontulien kokonaisteho',GW<20?'Heikko.':GW<50?'Kohtalainen.':'Voimakas.')].join('')||'<div><dd>Tietoja ei saatu haettua.</dd></div>';
- const c=$('kp'),w=c.clientWidth,H=120,q=devicePixelRatio||1;if(!w||!D)return;c.width=w*q;c.height=H*q;const g=c.getContext('2d');g.scale(q,q);const L0=22,bw=(w-L0)/HOURS,y=v=>96-v*8.6;
+ const c=$('kp'),w=c.clientWidth,H=120,q=devicePixelRatio||1;if(!w||!D)return;c.width=w*q;c.height=H*q;const g=c.getContext('2d');g.scale(q,q);const L0=22,NB=97,bw=(w-L0)/NB,y=v=>96-v*8.6;
  g.font='13px "Alegreya Sans",Optima,sans-serif';g.strokeStyle='#33424d';g.fillStyle='#a9b6bb';for(const v of[0,5,10]){g.beginPath();g.moveTo(L0,y(v)+.5);g.lineTo(w,y(v)+.5);g.stroke();g.fillText(v,2,y(v)+4)}
- for(let i=0;i<HOURS;i++){const v=aurIdx(p.lat,p.lon,msAt(i)),dk=darkF(sunEl(msAt(i),p.lat,p.lon)),X=L0+i*bw;if(v!=null){g.fillStyle=dk<.3?'#46555f':v>=6?'#eef5a3':'#35c78f';g.fillRect(X+.5,y(v),Math.max(bw-1,1),y(0)-y(v))}
+ for(let n=0;n<NB;n++){const i=n/2,v=aurIdx(p.lat,p.lon,msAt(i)),dk=darkF(sunEl(msAt(i),p.lat,p.lon)),X=L0+n*bw;if(v!=null){g.fillStyle=dk<.3?'#46555f':v>=6?'#eef5a3':'#35c78f';g.fillRect(X+.4,y(v),Math.max(bw-.8,1),y(0)-y(v))}
   if(i===h){g.fillStyle='#fff';g.fillRect(X+bw/2-1,8,2,88)}
-  const t=clock(msAt(i)).slice(0,2);if(+t%6===0&&i>0&&i<47){g.textAlign='center';g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,X+bw/2,113);g.textAlign='start'}}}
-$('kp').onclick=e=>{const r=e.target.getBoundingClientRect();stop();setT(clamp(Math.floor((e.clientX-r.left-22)/(r.width-22)*HOURS),0,48))};
+  const t=clock(msAt(i)).slice(0,2);if(n%2===0&&+t%6===0&&i>0&&i<47){g.textAlign='center';g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,X+bw/2,113);g.textAlign='start'}}}
+$('kp').onclick=e=>{const r=e.target.getBoundingClientRect();stop();setT(clamp(Math.floor((e.clientX-r.left-22)/(r.width-22)*97),0,96)/2)};
 function drawVer(){
  if(!VER||!VER.n){$('ver').innerHTML='<p class="dim">Sääasemien havaintoja ei saatu, joten kaikki mallit ovat lähtöpainoillaan.</p>';return}
  const r=VER.m.filter(x=>x.all).map(x=>({...x,q:x.hit/x.all})).sort((a,b)=>b.q-a.q),row=(n,q,me)=>`<span${me?' class="me"':''}>${n}</span><span class="tr"><i style="width:${q*100}%"></i></span><span>${pct(q)}</span>`;
@@ -1212,8 +1216,8 @@ function drawStrip(){
  for(let i=0;i<HOURS;i++){const t=clock(msAt(i)).slice(0,2);if(+t%6||i<2||i>46)continue;g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,x(i),31)}}
 function pick(p,quiet){if(!quiet&&document.body.classList.contains('full')){setFull(false);map.setView([p.lat,p.lon],map.getZoom(),{animate:false})}sel=p;p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);if(pin)pin.remove();$('home').hidden=true;pin=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'pin'}),interactive:false,zIndexOffset:900}).addTo(map);spot();drawAur();if(!quiet)document.querySelector('main').scrollTop=0}
 function spot(){
- const e=$('spot');e.hidden=!sel||!F;if(e.hidden)return;const p=sel,h=Math.round(cur),x=score(p,h),r=blendAt(p.loc,p.lat,p.lon,h+PAST,weights(ST,p.lat,p.lon)),s=x.s,ix=aurIdx(p.lat,p.lon,h?msAt(h):Date.now());
- let bh=0,bv=-1;for(let i=0;i<HOURS;i++){const v=score(p,i).v;if(v>bv+.005){bv=v;bh=i}}
+ const e=$('spot');e.hidden=!sel||!F;if(e.hidden)return;const p=sel,h=half(cur),x=score(p,h),r=blendT(p.loc,p.lat,p.lon,h+PAST,weights(ST,p.lat,p.lon)),s=x.s,ix=aurIdx(p.lat,p.lon,isNow(h)?Date.now():msAt(h));
+ let bh=0,bv=-1;for(let i=nowH();i<=48;i+=.5){const v=score(p,i).v;if(v>bv+.005){bv=v;bh=i}}
  let near=null,nd=60;for(const o of OBS){const d=km(p.lat,p.lon,o.lat,o.lon);if(d<nd){nd=d;near=o}}
  const nr=p.own||!OWN.v?[]:OWN.l.map(o=>[o,km(p.lat,p.lon,o[0],o[1])]).filter(o=>o[1]<40).sort((a,b)=>a[1]-b[1]).slice(0,4).map(o=>[ownPt(o[0]),o[1]]);
  e.innerHTML=`<div class="sh"><h2>${esc(p.n)}</h2><button id="cl">Takaisin</button></div>
@@ -1225,19 +1229,19 @@ ${p.own?`<p class="dim">${p.n.startsWith('Katselupaikka')?'':esc(p.near)+'. '}${
  for(const q of e.querySelectorAll('[data-o]'))q.onclick=()=>{const o=nr[q.dataset.o][0];pick(o);map.setView([o.lat,o.lon],Math.max(map.getZoom(),10))};
  $('cl').onclick=()=>{sel=null;pin?.remove();$('home').hidden=false;spot();drawAur()};
  // taivaan poikkileikkaus: korkeus pystyssä, 48 tuntia vaakana
- const c=$('sky'),w=c.clientWidth,H2=150,q=devicePixelRatio||1;c.width=w*q;c.height=H2*q;const g=c.getContext('2d');g.scale(q,q);const L0=52,bw=(w-L0)/HOURS,yk=k=>126-k*10;
- for(let i=0;i<HOURS;i++){const z=sample(p.loc,i),d=darkF(sunEl(msAt(i),p.lat,p.lon)),X=L0+i*bw;g.fillStyle=d>.5?'#0a0f13':'#3b4b56';g.fillRect(X,0,bw+.6,126);
+ const c=$('sky'),w=c.clientWidth,H2=150,q=devicePixelRatio||1;c.width=w*q;c.height=H2*q;const g=c.getContext('2d');g.scale(q,q);const L0=52,bw=(w-L0)/97,yk=k=>126-k*10;
+ for(let n=0;n<97;n++){const i=n/2,z=sample(p.loc,i),d=darkF(sunEl(msAt(i),p.lat,p.lon)),X=L0+n*bw;g.fillStyle=d>.5?'#0a0f13':'#3b4b56';g.fillRect(X,0,bw+.6,126);
   for(const[k,a,b]of[['l',0,3],['m',3,8],['h',8,12]]){g.globalAlpha=clamp(z[k],0,1);g.fillStyle=rgb({l:'low',m:'mid',h:'high'}[k]);g.fillRect(X,yk(b)+1,bw+.6,(b-a)*10-2)}g.globalAlpha=1;
   if(z.T<.2){g.fillStyle=rgb('clear');g.fillRect(X,123,bw+.6,3)}}
  g.fillStyle='#a9b6bb';g.font='14px "Alegreya Sans",Optima,sans-serif';for(const k of[3,8])g.fillText(k+' km',4,yk(k)+5);g.fillText('0 km',4,126);g.fillText('12 km',4,14);
- for(let i=0;i<HOURS;i++){const t=clock(msAt(i));if(/^(00|06|12|18)/.test(t)&&L0+i*bw<w-16)g.fillText(+t.slice(0,2),L0+i*bw-3,144)}
- g.fillStyle='#fff';g.fillRect(L0+h*bw+bw/2-1,0,2,126)}
-function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTML=`<span>${h===0?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;drawAur();drawVer();drawStrip();spot();fineBtn()}
+ for(let i=0;i<HOURS;i++){const t=clock(msAt(i));if(/^(00|06|12|18)/.test(t)&&L0+2*i*bw<w-16)g.fillText(+t.slice(0,2),L0+2*i*bw-3,144)}
+ g.fillStyle='#fff';g.fillRect(L0+2*h*bw+bw/2-1,0,2,126)}
+function ui(){if(!F)return;const h=half(cur),ms=msAt(h);$('when').innerHTML=`<span>${isNow(h)?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;drawAur();drawVer();drawStrip();spot();fineBtn()}
 /* ---------- käynnistys ---------- */
 regs();fitAll();labels();drawOwn();if(location.hash.length===23)unlock(location.hash,true);load();
 new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot();drawAur()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(F){drawStrip();spot()}});
-const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};
+let lastNow=0;const again=()=>{if(D&&!playing){const n=nowH();if(n!==lastNow){const f=half(cur)===lastNow;lastNow=n;if(f&&n<=1)setT(n);else ui()}}if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};
 document.addEventListener('visibilitychange',again);setInterval(again,6e4);addEventListener('online',()=>load());
 }
 </script>

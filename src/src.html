@@ -116,7 +116,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <div id="over"><div class="tabs" id="modes" role="group" aria-label="Kartan sisältö"><button data-m="cloud" aria-pressed="true">Pilvet</button><button data-m="aur" aria-pressed="false">Revontulet</button><button data-m="sat" aria-pressed="false">Satelliitti</button></div><button id="fine" hidden>Tarkenna</button></div>
 <ul id="legend"></ul></div>
 <div id="time"><div id="when"><span></span></div><button id="play">Toista</button>
-<div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="1" value="0" aria-label="Ennusteen kellonaika"></div></div>
+<div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="0.5" value="0" aria-label="Ennusteen kellonaika"></div></div>
 <main>
 <section id="spot" hidden></section>
 <div id="home">
@@ -131,7 +131,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <div class="act"><button id="ownX" hidden>Poista tästä laitteesta</button><label class="file"><span>Tuo tiedostosta</span><input type="file" id="ownF"></label></div>
 </section>
 <section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p>
-<canvas id="kp" role="img" aria-label="Revontuli-indeksi tunneittain"></canvas><p class="dim">Indeksi tunneittain. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
+<canvas id="kp" role="img" aria-label="Revontuli-indeksi puolen tunnin välein"></canvas><p class="dim">Indeksi puolen tunnin välein. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
 <h2 class="sub">Aktiivisuus nyt</h2><dl id="idx"></dl><p><a href="https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa">Ilmatieteen laitoksen revontulisivu</a> näyttää viralliset mittaukset Suomesta.</p></section>
 <section data-view="acc" hidden><h2>Mallien osuvuus juuri nyt</h2><div id="ver"></div>
 <label class="chk"><input type="checkbox" id="extra"> Näytä kartalla sääasemat ja epävarmat alueet</label><p class="dim">Asemat ovat neliöitä: vihreä on selkeä, tumma pilvinen. Epävarmat alueet näkyvät vinoviivoina.</p>
@@ -141,6 +141,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <p>Paras paikka valitaan lähtöaikasi mukaan. Ajoaika lasketaan maanteitä pitkin, ja taivas arvioidaan kahden tunnin ajalta siitä, kun olet perillä. Sijoitusta laskevat erimieliset mallit, heikompi revontuliennuste ja pitkä ajomatka. Ajoajassa ei ole mukana taukoja eikä talvikeliä.</p>
 <p>Revontuli-indeksi (0–10) on tämän sovelluksen oma arvio. Se perustuu NOAA:n Kp-ennusteeseen, paikan magneettiseen leveyteen ja kellonaikaan. Nykyhetken arviossa on mukana myös NOAA:n OVATION-malli. Se ei huomioi pilviä.</p>
 <p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 50 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
+<p>Säämallit antavat arvon tunnin välein. Puolen tunnin arvot lasketaan kahden tunnin väliltä.</p>
 <p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
 <p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a> (CC BY 4.0), <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Ajoajat <a href="https://project-osrm.org/">OSRM</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </details>
