@@ -40,7 +40,8 @@ let prefs={};try{prefs=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify({on,base:$('base').value,drv:$('drv').value,dep:DEP}))}catch(e){}};
 if(prefs.on)for(const k in on)on[k]=prefs.on[k]!==false;
 if(!on.fi&&!on.se&&!on.no)on.fi=true;
-const say=(t,p,retry)=>{const m=$('msg');m.hidden=!t;if(!t)return;m.firstElementChild.textContent=t;$('bar').hidden=p==null;$('bar').firstElementChild.style.width=(p||0)*100+'%';
+let sayT=0;const hint=t=>{say(t);sayT=setTimeout(()=>say(''),6000)};
+const say=(t,p,retry)=>{clearTimeout(sayT);const m=$('msg');m.hidden=!t;if(!t)return;m.firstElementChild.textContent=t;$('bar').hidden=p==null;$('bar').firstElementChild.style.width=(p||0)*100+'%';
  if(retry){const b=document.createElement('button');b.textContent='Yritä uudelleen';b.onclick=()=>load(true);m.firstElementChild.append(b)}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const get=async(u,type='json',ms=25000)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok){const e=Error('HTTP '+r.status);e.status=r.status;throw e}return await r[type]()}finally{clearTimeout(t)}};
@@ -241,9 +242,9 @@ function paint(){
  lx.putImageData(img,0,0);
  cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.drawImage(lo,0,0,W*S,H*S);cx.globalCompositeOperation='destination-in';cx.drawImage(mask,0,0);cx.globalCompositeOperation='source-over'}
 /* ---------- kartta ---------- */
-const map=L.map('map',{zoomControl:false,minZoom:3.25,maxZoom:12,maxBounds:[[61,0],[74.5,44]],zoomSnap:.25,attributionControl:true});
+const map=L.map('map',{zoomControl:false,minZoom:3.25,maxZoom:17,maxBounds:[[61,0],[74.5,44]],zoomSnap:.25,attributionControl:true});
 map.attributionControl.setPrefix(false);L.control.zoom({position:'topright',zoomInTitle:'Lähennä',zoomOutTitle:'Loitonna'}).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'base',maxZoom:12,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://open-meteo.com/">Open-Meteo</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'base',maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://open-meteo.com/">Open-Meteo</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
 const layer=(c,b,o)=>new(L.ImageOverlay.extend({_initImage(){this._image=c;c.classList.add('leaflet-image-layer');if(this._zoomAnimated)c.classList.add('leaflet-zoom-animated');c.onselectstart=c.onmousemove=()=>false}}))('',b,{opacity:o});
 const cloud=layer(cv,[[B.s,B.w],[B.n,B.e]],.78).addTo(map),aurL=layer(ac,[[AB.s,AB.w],[AB.n,AB.e]],.85);
 const sat=L.tileLayer.wms('https://view.eumetsat.int/geoserver/wms',{layers:'mtg_fd:ir105_hrfi',format:'image/png',transparent:true,version:'1.1.1',opacity:.85,attribution:'© EUMETSAT'});
@@ -257,9 +258,13 @@ if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
 const fitAll=()=>{const b=L.latLngBounds([]);rings.forEach((r,i)=>{if(on[Object.keys(GEO)[i]])b.extend(r.getBounds())});map.fitBounds(b,{paddingTopLeft:[4,4],paddingBottomRight:[4,innerWidth<900?26:4]})};
-map.on('zoomend',()=>{labels();fineBtn();drawOwn()});map.on('moveend',()=>fineBtn());
+const near=()=>map.getZoom()>12;let wasNear=false;
+map.on('zoomend',()=>{if(near()!==wasNear){wasNear=near();const l=mode==='cloud'?cloud:mode==='aur'?aurL:null;if(l)near()?map.removeLayer(l):l.addTo(map);$('map').classList.toggle('close',near());if(!busy&&mode!=='sat')hint(near()?'Lähikartta. Pilvet tulevat takaisin, kun loitonnat.':'')}labels();fineBtn();drawOwn()});map.on('moveend',()=>fineBtn());
 map.on('click',e=>{if(!D)return;let b=null,bd=26;for(const p of PLACES)if(on[p.r]){const q=map.latLngToContainerPoint([p.lat,p.lon]).distanceTo(e.containerPoint);if(q<bd){bd=q;b=p}}
+ if(OWN.v){let o=null,od=Math.min(bd+4,24);for(const x of OWN.l){const q=map.latLngToContainerPoint([x[0],x[1]]).distanceTo(e.containerPoint);if(q<od){od=q;o=x}}if(o)b=ownPt(o)}
  const{lat,lng}=e.latlng;if(!b){if(!regionOf(lat,lng))return;b={n:'Valittu kohta',lat,lon:lng,r:regionOf(lat,lng)};b.loc=locate(lat,lng);b.locN=locate(Math.min(lat+.32,71.2),lng)}pick(b)});
+function setFull(v){document.body.classList.toggle('full',v);$('full').setAttribute('aria-pressed',v);$('full').textContent=v?'Pienennä':'Suurenna';map.invalidateSize()}
+$('full').onclick=()=>setFull(!document.body.classList.contains('full'));
 /* omat katselupaikat: tallessa vain tässä laitteessa */
 const OK='pilvikartta-omat',ownG=L.layerGroup().addTo(map);let OWN={v:true,l:[]};
 try{const o=JSON.parse(localStorage.getItem(OK));if(o&&Array.isArray(o.l))OWN=o}catch(e){}
@@ -279,19 +284,27 @@ function parseList(t){
 const ownPt=([lat,lon,n,x])=>{let b=null,d=1e9;for(const p of PLACES){const q=km(lat,lon,p.lat,p.lon);if(q<d){d=q;b=p}}const t=`${Math.round(d)} km, ${b.n}`;return{lat,lon,x,own:true,near:t,n:!n||/^(lisätty merkki|dropped pin|pudotettu)/i.test(n)?`Katselupaikka, ${t}`:n,r:b.r}};
 function drawOwn(){
  ownG.clearLayers();const n=OWN.l.length,z=map.getZoom(),q=z<6?6:z<8?9:13;
- $('ownT').hidden=!n;$('ownT').setAttribute('aria-pressed',OWN.v);$('ownV').checked=OWN.v;$('ownC').hidden=$('ownX').hidden=!n;$('ownB').textContent=n?'Vaihda lista':'Tuo lista tiedostosta';
- $('ownS').textContent=n?`${n} paikkaa tallennettu. Paina paikkaa kartalla, niin näet sen pilvet ja ajoreitin.`:'Tuo oma lista revontulien katselupaikoista, niin ne näkyvät kartalla.';
+ $('ownT').hidden=!n;$('ownT').setAttribute('aria-pressed',OWN.v);$('ownV').checked=OWN.v;$('ownC').hidden=$('ownX').hidden=!n;$('ownK').hidden=!!n;
+ $('ownS').textContent=n?`${n} paikkaa tallennettu. Paina paikkaa kartalla, niin näet sen pilvet ja ajoreitin.`:'Katselupaikat ovat lukittu lista. Avaa se saamallasi linkillä.';
  if(OWN.v)for(const o of OWN.l)L.marker([o[0],o[1]],{icon:L.divIcon({className:'own',iconSize:[q,q]}),keyboard:false}).on('click',()=>{if(F)pick(ownPt(o))}).addTo(ownG)}
 const saveOwn=()=>{try{localStorage.setItem(OK,JSON.stringify(OWN));return true}catch(e){return false}};
 const showOwn=v=>{OWN.v=v;saveOwn();drawOwn()};
 $('ownT').onclick=()=>showOwn(!OWN.v);$('ownV').onchange=e=>showOwn(e.target.checked);
-$('ownX').onclick=()=>{if($('ownX').dataset.sure){OWN={v:true,l:[]};saveOwn();drawOwn();delete $('ownX').dataset.sure;$('ownX').textContent='Poista lista'}else{$('ownX').dataset.sure=1;$('ownX').textContent='Vahvista poisto'}};
+$('ownX').onclick=()=>{if($('ownX').dataset.sure){OWN={v:true,l:[]};saveOwn();drawOwn();delete $('ownX').dataset.sure;$('ownX').textContent='Poista tästä laitteesta';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}else{$('ownX').dataset.sure=1;$('ownX').textContent='Vahvista poisto'}};
 $('ownF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let l=[];try{l=parseList(await f.text())}catch(x){console.warn(x)}
  if(!l.length){$('ownS').textContent='Tiedostosta ei löytynyt paikkoja. Tarkista, että valitsit oikean tiedoston.';return}
  OWN={v:true,l};const ok=saveOwn();drawOwn();if(!ok)$('ownS').textContent=`${l.length} paikkaa näkyy kartalla, mutta niitä ei voitu tallentaa tähän selaimeen.`};
+// lista on julkisella sivulla vain salattuna; avain kulkee linkissä #-merkin jälkeen eikä lähde palvelimelle
+async function unlock(t,quiet){
+ const m=String(t).trim().match(/(?:^|#|=)([\w-]{22})$/);if(!m){if(!quiet)$('ownS').textContent='Linkki ei kelpaa. Tarkista, että kopioit sen kokonaan.';return false}
+ try{const b=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),r=await fetch('paikat.bin',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const d=new Uint8Array(await r.arrayBuffer()),k=await crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt']);
+  const l=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))));OWN={v:OWN.l.length?OWN.v:true,l};saveOwn();drawOwn();if(location.hash.slice(1)!==m[1])history.replaceState(null,'','#'+m[1]);return true}
+ catch(e){console.warn(e);if(!OWN.l.length)$('ownS').textContent=e.name==='OperationError'?'Avain ei avaa listaa.':'Listaa ei saatu ladattua. Tarkista verkkoyhteys ja yritä uudelleen.';return false}}
+$('ownO').onclick=()=>unlock($('ownP').value);$('ownP').onkeydown=e=>{if(e.key==='Enter')unlock(e.target.value)};
+addEventListener('hashchange',()=>{if(location.hash.length===23)unlock(location.hash)});
 /* tarkennus */
 let fineN=0;
-const fineBtn=()=>{$('fine').hidden=!(D&&!D.partial&&mode==='cloud'&&map.getZoom()>=7.5&&finePts().length>5)};
+const fineBtn=()=>{$('fine').hidden=!(D&&map.getZoom()<=11&&!D.partial&&mode==='cloud'&&map.getZoom()>=7.5&&finePts().length>5)};
 function finePts(){const b=map.getBounds(),o=[],step=Math.max((b.getNorth()-b.getSouth())/7,.05),sl=Math.max((b.getEast()-b.getWest())/7,.12);
  for(let a=b.getSouth()+step/2;a<b.getNorth();a+=step)for(let l=b.getWest()+sl/2;l<b.getEast();l+=sl)if(regionOf(a,l)&&D.pts.every(p=>km(a,l,p.lat,p.lon)>step*111*.45))o.push({lat:+a.toFixed(3),lon:+l.toFixed(3)});return o}
 $('fine').onclick=async()=>{if(busy||!D)return;busy=true;$('fine').hidden=true;const add=finePts(),d=D;try{say('Tarkennetaan aluetta',.1);const raw=await fetchModels(add,d.t0,p=>say('Tarkennetaan aluetta',p));
@@ -313,9 +326,9 @@ const clouds=()=>[['clear','Selkeä','pilveä alle 40 %'],['high','Yläpilvi','y
 $('legend').innerHTML=clouds();
 function setMode(m){if(m===mode)return;mode=m;press('modes','m',m);if(m==='sat')stop();
  for(const[k,l]of[['cloud',cloud],['aur',aurL],['sat',sat]])if(k!==m)map.removeLayer(l);
- if(m==='sat')sat.setParams({_t:Math.floor(Date.now()/6e5)});(m==='sat'?sat:m==='aur'?aurL:cloud).addTo(map);
+ if(m==='sat')sat.setParams({_t:Math.floor(Date.now()/6e5)});if(m==='sat'||!near())(m==='sat'?sat:m==='aur'?aurL:cloud).addTo(map);
  $('legend').hidden=m==='sat';if(m==='cloud')$('legend').innerHTML=clouds();if(m==='aur'&&Date.now()-ovAt>6e5)loadAurora();paint();
- if(!busy)say(m==='sat'?'Vaalea on korkeaa pilveä. Matala pilvi erottuu huonosti, katso myös asemien neliöt.':'');drawStations();fineBtn()}
+ if(!busy)hint(m==='sat'?'Vaalea on korkeaa pilveä. Matala pilvi erottuu huonosti, katso myös asemien neliöt.':'');drawStations();fineBtn()}
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;setMode(m);if(m==='aur')view('aurora');else if(m==='cloud'&&!document.querySelector('[data-view=aurora]').hidden)view('places')};
 $('regions').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const n=Object.values(on).filter(Boolean).length;if(on[r]&&n===3){for(const k in on)on[k]=k===r}else if(on[r]&&n===1){for(const k in on)on[k]=true}else on[r]=!on[r];
  regs();fitAll();ui();list();savePrefs()};
@@ -379,7 +392,7 @@ function drawStrip(){
  for(let i=0;i<48;i++){const d=l.reduce((a,p)=>a+darkF(sunEl(msAt(i)+18e5,p.lat,p.lon)),0)/l.length,m=(u,v)=>Math.round(u+(v-u)*d);g.fillStyle=`rgb(${m(122,10)},${m(144,15)},${m(154,20)})`;g.fillRect(x(i),4,b+.6,12)}
  g.font='13px "Alegreya Sans",Optima,sans-serif';g.textAlign='center';
  for(let i=0;i<HOURS;i++){const t=clock(msAt(i)).slice(0,2);if(+t%6||i<2||i>46)continue;g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,x(i),31)}}
-function pick(p,quiet){sel=p;p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);if(pin)pin.remove();$('home').hidden=true;pin=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'pin'}),interactive:false,zIndexOffset:900}).addTo(map);spot();drawAur();if(!quiet)document.querySelector('main').scrollTop=0}
+function pick(p,quiet){if(!quiet&&document.body.classList.contains('full')){setFull(false);map.setView([p.lat,p.lon],map.getZoom(),{animate:false})}sel=p;p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);if(pin)pin.remove();$('home').hidden=true;pin=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'pin'}),interactive:false,zIndexOffset:900}).addTo(map);spot();drawAur();if(!quiet)document.querySelector('main').scrollTop=0}
 function spot(){
  const e=$('spot');e.hidden=!sel||!F;if(e.hidden)return;const p=sel,h=Math.round(cur),x=score(p,h),r=blendAt(p.loc,p.lat,p.lon,h+PAST,weights(ST,p.lat,p.lon)),s=x.s,ix=aurIdx(p.lat,p.lon,h?msAt(h):Date.now());
  let bh=0,bv=-1;for(let i=0;i<HOURS;i++){const v=score(p,i).v;if(v>bv+.005){bv=v;bh=i}}
@@ -403,7 +416,7 @@ ${p.own?`<p class="dim">${p.n.startsWith('Katselupaikka')?'':esc(p.near)+'. '}${
  g.fillStyle='#fff';g.fillRect(L0+h*bw+bw/2-1,0,2,126)}
 function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTML=`<span>${h===0?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;drawAur();drawVer();drawStrip();spot();fineBtn()}
 /* ---------- käynnistys ---------- */
-regs();fitAll();labels();drawOwn();load();
+regs();fitAll();labels();drawOwn();if(location.hash.length===23)unlock(location.hash,true);load();
 new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot();drawAur()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(F){drawStrip();spot()}});
 const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};

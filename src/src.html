@@ -35,6 +35,7 @@ header h1{flex:1}
 #map{position:absolute;inset:0;background:#0b1115}
 .leaflet-container{font:inherit}
 .leaflet-tile-pane .base{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.72) contrast(.95)}
+#map.close .base{filter:invert(1) hue-rotate(180deg) grayscale(.4) brightness(.95)}
 .leaflet-bar{border:0!important;box-shadow:none!important}
 .leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
 .leaflet-control-attribution{background:#10171cd0!important;color:var(--dim)!important;font-size:11px}
@@ -46,7 +47,10 @@ header h1{flex:1}
 #ownT{position:absolute;z-index:500;left:0;top:0;background:#10171ce8;color:var(--dim)}#ownT::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid #eef5a3}#ownT[aria-pressed=true]{color:var(--ink)}#ownT[aria-pressed=true]::before{background:#eef5a3}
 .own{background:#eef5a3;border:1.5px solid #10171c}
 .act{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0}.file{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--dim);cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:2px solid var(--ink)}#ownX{text-decoration:underline;text-underline-offset:4px}
+#ownP{flex:1 1 180px;height:44px;padding:0 10px;font-size:16px;background:var(--bg2);border:1px solid var(--line);-webkit-appearance:none}button.go{padding:0 16px}
 .near{list-style:none;margin:4px 0 12px;padding:0}.near button{padding:0;text-align:left;width:100%;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+#full{position:absolute;z-index:500;right:60px;top:10px;background:var(--bg);border:0;padding:0 10px;font-size:15px}
+body.full{grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-columns:minmax(0,1fr)!important}body.full main{display:none}body.full #mapbox,body.full #time{grid-column:1}
 #modes{background:#10171ce8}
 #msg{position:absolute;z-index:600;top:0;left:0;right:54px;background:var(--bg);padding:9px 16px;font-size:16px}
 #msg[hidden]{display:none}#msg button{text-decoration:underline;padding:0 6px;min-height:32px}
@@ -107,6 +111,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 </header>
 <div id="mapbox"><div id="map"></div>
 <div id="msg" role="status" hidden><span></span><div id="bar"><i></i></div></div>
+<button id="full" aria-pressed="false">Suurenna</button>
 <button id="ownT" aria-pressed="true" hidden>Omat paikat</button>
 <div id="over"><div class="tabs" id="modes" role="group" aria-label="Kartan sisältö"><button data-m="cloud" aria-pressed="true">Pilvet</button><button data-m="aur" aria-pressed="false">Revontulet</button><button data-m="sat" aria-pressed="false">Satelliitti</button></div><button id="fine" hidden>Tarkenna</button></div>
 <ul id="legend"></ul></div>
@@ -122,8 +127,9 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <ol id="list"></ol><p id="note" class="dim"></p>
 <h2 class="sub">Omat katselupaikat</h2><p id="ownS"></p>
 <label class="chk" id="ownC"><input type="checkbox" id="ownV" checked> Näytä kartalla</label>
-<div class="act"><label class="file"><span id="ownB">Tuo lista tiedostosta</span><input type="file" id="ownF"></label><button id="ownX" hidden>Poista lista</button></div>
-<p class="dim">Paikat tallentuvat vain tähän laitteeseen. Muut sivun käyttäjät eivät näe niitä.</p></section>
+<div class="act" id="ownK"><input type="text" id="ownP" placeholder="Liitä linkki tai avain" aria-label="Listan linkki tai avain" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="ownO" class="go">Avaa</button></div>
+<div class="act"><button id="ownX" hidden>Poista tästä laitteesta</button><label class="file"><span>Tuo tiedostosta</span><input type="file" id="ownF"></label></div>
+</section>
 <section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p>
 <canvas id="kp" role="img" aria-label="Revontuli-indeksi tunneittain"></canvas><p class="dim">Indeksi tunneittain. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
 <h2 class="sub">Aktiivisuus nyt</h2><dl id="idx"></dl><p><a href="https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa">Ilmatieteen laitoksen revontulisivu</a> näyttää viralliset mittaukset Suomesta.</p></section>
