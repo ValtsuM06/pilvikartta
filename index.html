@@ -1008,6 +1008,7 @@ function rebuild(geo){
  D.pts.forEach((p,i)=>{const sk=weights(ST,p.lat,p.lon),loc=[[i,1]];let last=null;for(let h=0;h<HOURS;h++){const r=blendAt(loc,p.lat,p.lon,h+PAST,sk)||last;if(!r)continue;last=r;const f=F[h];f.T[i]=r.T;f.l[i]=r.l;f.m[i]=r.m;f.h[i]=r.h;f.a[i]=r.a}});
  for(const p of PLACES){p.loc=locate(p.lat,p.lon);p.locN=locate(Math.min(p.lat+.32,71.2),p.lon);p.tl=null}
  if(geo||!RX)raster();
+ if(mode==='sat'){satRange();if(si>12)showSat(si);else satInfo()}
  paint();drawStations();ui();list()}
 const half=x=>Math.round(x*2)/2;
 // "nyt" on kuluva puolituntinen
@@ -1057,13 +1058,15 @@ function raster(){ // jokaiselle kuvapisteelle kolme lähdepistettä ja painot
 const kind=(T,l,m,h)=>T<.2?'clear':T<.4?'near':l>=.4?'low':m>=.4?'mid':l>=m&&l>=h?'low':m>=h?'mid':'high';
 function paint(){
  if(mode==='aur'){paintAur();return}
- if(!F||!RX||mode!=='cloud')return;
- const h0=Math.floor(shown),h1=Math.min(h0+1,48),g=shown-h0,A=F[h0],Bf=F[h1],N=D.pts.length,b={};
+ const gs=mode==='sat';if(!F||!RX||!(mode==='cloud'||gs&&si>12))return;const sh=gs?satH:shown;
+ const h0=Math.floor(sh),h1=Math.min(h0+1,48),g=sh-h0,A=F[h0],Bf=F[h1],N=D.pts.length,b={};
  for(const k of['T','l','m','h','a']){const o=b[k]=new Float32Array(N),u=A[k],v=Bf[k];for(let i=0;i<N;i++)o[i]=u[i]+(v[i]-u[i])*g}
  const{n,I,K,pos}=RX,d=img.data;d.fill(0);
  for(let q=0,z=0;q<n;q++,z+=3){const i=I[z],j=I[z+1],k=I[z+2],u=K[z],v=K[z+1],w=K[z+2],
   T=b.T[i]*u+b.T[j]*v+b.T[k]*w,l=b.l[i]*u+b.l[j]*v+b.l[k]*w,m=b.m[i]*u+b.m[j]*v+b.m[k]*w,h=b.h[i]*u+b.h[j]*v+b.h[k]*w,a=b.a[i]*u+b.a[j]*v+b.a[k]*w,
-  c=COL[kind(T,l,m,h)],o=pos[q]*4,x=pos[q]%W,y=pos[q]/W|0,hatch=extra&&a<.65&&(x+y)%7<2;
+  o=pos[q]*4;
+  if(gs){const y=l+m+h,b=y>.01?(h*240+m*205+l*150)/y:150,e=66+(b-66)*T;d[o]=d[o+1]=e;d[o+2]=e+4;d[o+3]=235;continue}
+  const c=COL[kind(T,l,m,h)],x=pos[q]%W,y=pos[q]/W|0,hatch=extra&&a<.65&&(x+y)%7<2;
   d[o]=hatch?16:c[0];d[o+1]=hatch?23:c[1];d[o+2]=hatch?28:c[2];d[o+3]=(T<.4?185:150+70*T)*clamp((a-.4)/.4,.5,1)}
  lx.putImageData(img,0,0);
  cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.drawImage(lo,0,0,W*S,H*S);cx.globalCompositeOperation='destination-in';cx.drawImage(mask,0,0);cx.globalCompositeOperation='source-over'}
@@ -1074,29 +1077,33 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'base',m
 const layer=(c,b,o)=>new(L.ImageOverlay.extend({_initImage(){this._image=c;c.classList.add('leaflet-image-layer');if(this._zoomAnimated)c.classList.add('leaflet-zoom-animated');c.onselectstart=c.onmousemove=()=>false}}))('',b,{opacity:o});
 const cloud=layer(cv,[[B.s,B.w],[B.n,B.e]],.78).addTo(map),aurL=layer(ac,[[AB.s,AB.w],[AB.n,AB.e]],.85);
 // satelliitti: kuvat puolen tunnin välein viimeisen kuuden tunnin ajalta
-const SB=[[60,0],[73,42]],satG=L.layerGroup();let SF=[],si=0,satT=0;
+const SB=[[60,0],[73,42]],satG=L.layerGroup();let SF=[],si=12,satT=0,satH=0;
+// kuvien 0–12 jälkeen aikajana jatkuu ennusteella puolen tunnin välein
+const satMax=()=>F?12+Math.round((48-nowH())*2)+1:12,satHour=i=>nowH()+(i-13)/2;
+function satRange(){const m=satMax();$('st').max=m;$('satbar').querySelector('.track').style.background=`linear-gradient(90deg,#8d999e ${12.5/m*100}%,#0a0f13 0)`}
 function loadSat(){
  const end=Math.floor((Date.now()-15*6e4)/18e5)*18e5;if(end===satT)return;satT=end;satG.clearLayers();
  const pr=L.CRS.EPSG3857,a=pr.project(L.latLng(SB[0])),b=pr.project(L.latLng(SB[1])),w=1000,hh=Math.round(w*(b.y-a.y)/(b.x-a.x));
  SF=Array.from({length:13},(_,i)=>{const t=end-(12-i)*18e5,o={t,ok:null};
   o.l=L.imageOverlay(`https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.1.1&request=GetMap&layers=mtg_fd:ir105_hrfi&styles=&format=image/jpeg&srs=EPSG:3857&width=${w}&height=${hh}&bbox=${[a.x,a.y,b.x,b.y].map(Math.round)}&time=${new Date(t).toISOString()}`,SB,{opacity:0,className:'sf',attribution:'© EUMETSAT'});
   o.l.on('load',()=>{o.ok=true;satInfo()}).on('error',()=>{o.ok=false;if(SF[si]===o&&si>0)showSat(si-1);satInfo()});satG.addLayer(o.l);return o});
- showSat(12)}
-const satInfo=()=>{if(mode!=='sat'||!SF.length)return;const n=SF.filter(o=>o.ok!==null).length,bad=SF.every(o=>o.ok===false);
- $('when').innerHTML=`<span>${n<13?`Ladataan kuvia ${n}/13`:bad?'Kuvia ei saatu':`Satelliitti klo ${clock(SF[si].t)}`}</span>`;$('s0').textContent=clock(SF[0].t);$('s1').textContent=clock(SF[12].t)};
-function showSat(i){si=i;$('st').value=i;SF.forEach((o,k)=>o.l.setOpacity(k===i?.88:0));satInfo();drawStations()}
+ const k=si>12?si:12;satRange();showSat(Math.min(k,satMax()))}
+const satInfo=()=>{if(mode!=='sat'||!SF.length)return;if(si>12){$('when').innerHTML=`<span>Ennuste ${fD.format(msAt(satH))} klo ${clock(msAt(satH))}</span>`;return}const n=SF.filter(o=>o.ok!==null).length,bad=SF.every(o=>o.ok===false);
+ $('when').innerHTML=`<span>${n<13?`Ladataan kuvia ${n}/13`:bad?'Kuvia ei saatu':`Satelliitti klo ${clock(SF[si].t)}`}</span>`;$('s0').textContent=`kuvat ${clock(SF[0].t)}–${clock(SF[12].t)}`;$('s1').textContent=F?`ennuste ${fW.format(msAt(48))} ${clock(msAt(48))} asti`:''};
+function showSat(i){const m=satMax();if(i>m)i=m;const was=si;si=i;$('st').value=i;SF.forEach((o,k)=>o.l.setOpacity(k===i?.88:0));
+ if(i>12){satH=satHour(i);if(!near()&&!map.hasLayer(cloud))cloud.addTo(map);paint()}else if(mode==='sat')map.removeLayer(cloud);satInfo();if(i<=12||was<=12)drawStations()}
 const rings=[];for(const k in GEO)rings.push(L.polygon(GEO[k].map(r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i+1],r[i]]);return o}),{color:'#eef0ea',weight:.8,opacity:.45,fill:false,interactive:false}).addTo(map));
 const stG=L.layerGroup().addTo(map),labG=L.layerGroup().addTo(map);let pin=null;
 const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaja']),big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi','Oulu','Kajaani','Uumaja','Namsos']);
 function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&(z>=4.5||z>=3.5&&main.has(p.n))||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
-function drawStations(){stG.clearLayers();if(mode==='sat'&&si<12)return;
+function drawStations(){stG.clearLayers();if(mode==='sat'&&si!==12)return;
  if(mode==='aur')return;
 if(mode==='cloud'&&(!extra||!isNow(shown)))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
 const fitAll=()=>{const b=L.latLngBounds([]);rings.forEach((r,i)=>{if(on[Object.keys(GEO)[i]])b.extend(r.getBounds())});map.fitBounds(b,{paddingTopLeft:[4,4],paddingBottomRight:[4,innerWidth<900?26:4]})};
 const near=()=>map.getZoom()>12;let wasNear=false;
-map.on('zoomend',()=>{if(near()!==wasNear){wasNear=near();const l=mode==='cloud'?cloud:mode==='aur'?aurL:null;if(l)near()?map.removeLayer(l):l.addTo(map);$('map').classList.toggle('close',near());if(!busy&&mode!=='sat')hint(near()?'Lähikartta. Pilvet tulevat takaisin, kun loitonnat.':'')}labels();fineBtn();drawOwn()});map.on('moveend',()=>fineBtn());
+map.on('zoomend',()=>{if(near()!==wasNear){wasNear=near();const l=mode==='cloud'||mode==='sat'&&si>12?cloud:mode==='aur'?aurL:null;if(l)near()?map.removeLayer(l):l.addTo(map);$('map').classList.toggle('close',near());if(!busy&&mode!=='sat')hint(near()?'Lähikartta. Pilvet tulevat takaisin, kun loitonnat.':'')}labels();fineBtn();drawOwn()});map.on('moveend',()=>fineBtn());
 map.on('click',e=>{if(!D)return;let b=null,bd=26;for(const p of PLACES)if(on[p.r]){const q=map.latLngToContainerPoint([p.lat,p.lon]).distanceTo(e.containerPoint);if(q<bd){bd=q;b=p}}
  if(OWN.v){let o=null,od=Math.min(bd+4,24);for(const x of OWN.l){const q=map.latLngToContainerPoint([x[0],x[1]]).distanceTo(e.containerPoint);if(q<od){od=q;o=x}}if(o)b=ownPt(o)}
  const{lat,lng}=e.latlng;if(!b){if(!regionOf(lat,lng))return;b={n:'Valittu kohta',lat,lon:lng,r:regionOf(lat,lng)};b.loc=locate(lat,lng);b.locN=locate(Math.min(lat+.32,71.2),lng)}pick(b)});
@@ -1157,7 +1164,8 @@ function setT(h,now){cur=h;$('t').value=half(h);cancelAnimationFrame(raf);const 
 $('t').oninput=e=>{stop();setT(+e.target.value)};
 const stop=()=>{playing=false;$('play').textContent='Toista'};
 // toisto kiertää kehää ja pysähtyy hetkeksi uusimpaan kuvaan; lataamattomat kuvat ohitetaan
-function satPlay(){if(!playing||mode!=='sat')return;let i=si;for(let k=0;k<13;k++){i=(i+1)%13;if(SF[i].ok)break}if(SF[i].ok)showSat(i);setTimeout(satPlay,i===12?1300:420)}
+let satTimer=0;
+function satPlay(){clearTimeout(satTimer);if(!playing||mode!=='sat')return;const n=satMax()+1;let i=si;for(let k=0;k<n;k++){i=(i+1)%n;if(i>12||SF[i].ok)break}showSat(i);satTimer=setTimeout(satPlay,i===12||i===n-1?1200:i>12?190:420)}
 $('st').oninput=e=>{stop();showSat(+e.target.value)};
 $('play').onclick=()=>{if(playing){stop();if(mode!=='sat')setT(half(shown));return}if(mode!=='sat'&&!F)return;playing=true;$('play').textContent='Pysäytä';if(mode==='sat'){satPlay();return}cancelAnimationFrame(raf);if(cur>=48){shown=cur=nowH()}let last=performance.now(),was=-1;stG.clearLayers();
  const f=n=>{if(!playing)return;shown=Math.min(shown+Math.min(n-last,100)/650,48);last=n;paint();const r=half(shown);if(r!==was){was=cur=r;$('t').value=r;ui()}if(shown>=48)stop();else requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -1168,7 +1176,7 @@ function setMode(m){if(m===mode)return;mode=m;press('modes','m',m);stop();$('sat
  for(const[k,l]of[['cloud',cloud],['aur',aurL],['sat',satG]])if(k!==m)map.removeLayer(l);
  if(m==='sat'||!near())(m==='sat'?satG:m==='aur'?aurL:cloud).addTo(map);
  $('legend').hidden=m==='sat';if(m==='cloud')$('legend').innerHTML=clouds();if(m==='aur'&&Date.now()-ovAt>6e5)loadAurora();paint();
- if(!busy)hint(m==='sat'?'Vaalea on korkeaa pilveä. Matala pilvi erottuu huonosti.':'');if(m==='sat'){satT=0;loadSat()}else{ui()}drawStations();fineBtn()}
+ if(!busy)hint(m==='sat'?'Vaalea on korkeaa pilveä. Uusimman kuvan jälkeen alkaa ennuste.':'');if(m==='sat'){satT=0;si=12;loadSat()}else{ui()}drawStations();fineBtn()}
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;setMode(m);if(m==='aur')view('aurora');else if(m==='cloud'&&!document.querySelector('[data-view=aurora]').hidden)view('places')};
 $('regions').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const n=Object.values(on).filter(Boolean).length;if(on[r]&&n===3){for(const k in on)on[k]=k===r}else if(on[r]&&n===1){for(const k in on)on[k]=true}else on[r]=!on[r];
  regs();fitAll();ui();list();savePrefs()};
