@@ -1,5 +1,5 @@
 const t=require('topojson-client'),w=require('world-atlas/countries-10m.json'),fs=require('fs');
-const R={fi:['246',19,65.6,32,71.6],se:['752',10,65.3,32,71.6],no:['578',10,66,32,71.6]};
+const R={fi:['246',19,63.5,32,71.6],se:['752',10,63.5,32,71.6],no:['578',9,63.5,32,71.6]};
 function clip(r,b){const[,x0,y0,x1,y1]=b;for(const[f,ax,v]of[[p=>p[0]>=x0,0,x0],[p=>p[0]<=x1,0,x1],[p=>p[1]>=y0,1,y0],[p=>p[1]<=y1,1,y1]]){const o=[];for(let i=0;i<r.length;i++){const a=r[(i+r.length-1)%r.length],c=r[i];const x=()=>{const k=(v-a[ax])/(c[ax]-a[ax]);const q=[a[0]+k*(c[0]-a[0]),a[1]+k*(c[1]-a[1])];q[ax]=v;return q};if(f(c)){if(!f(a))o.push(x());o.push(c)}else if(f(a))o.push(x())}r=o;if(!r.length)break}return r}
 const out={};
 for(const k in R){const g=t.feature(w,w.objects.countries.geometries.find(g=>g.id===R[k][0])).geometry;const ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;out[k]=[];

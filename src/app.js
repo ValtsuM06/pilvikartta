@@ -11,18 +11,18 @@ const MODELS=[
  {id:'gfs_global',n:'NOAA GFS',p:.6},{id:'gem_global',n:'Kanada GEM',p:.5}];
 const VARS=['cloud_cover','cloud_cover_low','cloud_cover_mid','cloud_cover_high'];
 const PAST=3,HOURS=49,NT=PAST+HOURS,NM=MODELS.length,NV=4,NA=255;
-const TTL=45*60e3,KEY='pilvikartta-v1',MAXPTS=175;
+const TTL=45*60e3,KEY='pilvikartta-v2',PKEY='pilvikartta-v1-p',MAXPTS=175;
 const COL={clear:[53,199,143],near:[95,200,155],high:[156,152,234],mid:[230,189,88],low:[220,107,74]};
 const NAMES={clear:'selkeää',near:'lähes selkeää',high:'yläpilveä',mid:'keskipilveä',low:'alapilveä'};
 const P=(r,s)=>s.split(';').map(x=>{const[n,a,o]=x.split(',');return{n,lat:+a,lon:+o,r}});
 const PLACES=[
-...P('fi','Rovaniemi,66.50,25.73;Kemi,65.74,24.56;Tornio,65.85,24.15;Ylitornio,66.32,23.67;Pello,66.77,23.97;Kolari,67.33,23.79;Äkäslompolo,67.60,24.16;Muonio,67.96,23.68;Kittilä,67.65,24.91;Levi,67.80,24.81;Pallas,68.05,24.06;Hetta,68.38,23.63;Karesuvanto,68.45,22.48;Kilpisjärvi,69.05,20.79;Sodankylä,67.42,26.59;Luosto,67.13,26.90;Pyhätunturi,67.02,27.22;Kemijärvi,66.71,27.43;Salla,66.83,28.67;Savukoski,67.29,28.16;Posio,66.11,28.17;Ranua,65.93,26.52;Vuotso,68.09,27.13;Saariselkä,68.42,27.41;Ivalo,68.66,27.54;Inari,68.91,27.03;Sevettijärvi,69.51,28.60;Utsjoki,69.91,27.03;Nuorgam,70.08,27.88'),
-...P('se','Kiruna,67.86,20.23;Abisko,68.35,18.83;Riksgränsen,68.43,18.13;Nikkaluokta,67.85,19.01;Vittangi,67.68,21.63;Pajala,67.21,23.37;Gällivare,67.13,20.66;Porjus,66.95,19.82;Kvikkjokk,66.95,17.72;Jokkmokk,66.61,19.83;Övertorneå,66.39,23.65;Överkalix,66.33,22.84;Arjeplog,66.05,17.89;Ammarnäs,65.96,16.21;Boden,65.83,21.69;Älvsbyn,65.68,21.00;Arvidsjaur,65.59,19.17;Luleå,65.58,22.15'),
-...P('no','Tromssa,69.65,18.96;Skibotn,69.39,20.27;Lyngseidet,69.58,20.22;Storslett,69.77,21.03;Skjervøy,70.03,20.97;Alta,69.97,23.27;Kautokeino,69.01,23.04;Karasjok,69.47,25.51;Lakselv,70.05,24.97;Hammerfest,70.66,23.68;Honningsvåg,70.98,25.97;Mehamn,71.04,27.85;Berlevåg,70.86,29.09;Tana bru,70.20,28.19;Vesisaari,70.07,29.75;Vuoreija,70.37,31.11;Kirkkoniemi,69.73,30.05;Bardufoss,69.06,18.54;Finnsnes,69.23,17.98;Narvik,68.44,17.43;Harstad,68.80,16.54;Andenes,69.32,16.12;Sortland,68.69,15.42;Lødingen,68.41,15.99;Svolvær,68.23,14.57;Leknes,68.15,13.61;Bodø,67.28,14.40;Fauske,67.26,15.39;Mo i Rana,66.31,14.14')];
+...P('fi','Rovaniemi,66.50,25.73;Kemi,65.74,24.56;Tornio,65.85,24.15;Ylitornio,66.32,23.67;Pello,66.77,23.97;Kolari,67.33,23.79;Äkäslompolo,67.60,24.16;Muonio,67.96,23.68;Kittilä,67.65,24.91;Levi,67.80,24.81;Pallas,68.05,24.06;Hetta,68.38,23.63;Karesuvanto,68.45,22.48;Kilpisjärvi,69.05,20.79;Sodankylä,67.42,26.59;Luosto,67.13,26.90;Pyhätunturi,67.02,27.22;Kemijärvi,66.71,27.43;Salla,66.83,28.67;Savukoski,67.29,28.16;Posio,66.11,28.17;Ranua,65.93,26.52;Vuotso,68.09,27.13;Saariselkä,68.42,27.41;Ivalo,68.66,27.54;Inari,68.91,27.03;Sevettijärvi,69.51,28.60;Utsjoki,69.91,27.03;Nuorgam,70.08,27.88;Kuusamo,65.96,29.18;Iso-Syöte,65.62,27.60;Taivalkoski,65.57,28.24;Pudasjärvi,65.36,26.99;Oulu,65.01,25.47;Suomussalmi,64.88,28.91;Raahe,64.68,24.48;Kajaani,64.23,27.73;Kuhmo,64.13,29.52;Ylivieska,64.07,24.54;Kokkola,63.84,23.13'),
+...P('se','Kiruna,67.86,20.23;Abisko,68.35,18.83;Riksgränsen,68.43,18.13;Nikkaluokta,67.85,19.01;Vittangi,67.68,21.63;Pajala,67.21,23.37;Gällivare,67.13,20.66;Porjus,66.95,19.82;Kvikkjokk,66.95,17.72;Jokkmokk,66.61,19.83;Övertorneå,66.39,23.65;Överkalix,66.33,22.84;Arjeplog,66.05,17.89;Ammarnäs,65.96,16.21;Boden,65.83,21.69;Älvsbyn,65.68,21.00;Arvidsjaur,65.59,19.17;Luleå,65.58,22.15;Tärnaby,65.71,15.26;Piteå,65.32,21.48;Storuman,65.10,17.11;Skellefteå,64.75,20.95;Vilhelmina,64.62,16.66;Lycksele,64.60,18.67;Strömsund,63.85,15.55;Uumaja,63.83,20.26'),
+...P('no','Tromssa,69.65,18.96;Skibotn,69.39,20.27;Lyngseidet,69.58,20.22;Storslett,69.77,21.03;Skjervøy,70.03,20.97;Alta,69.97,23.27;Kautokeino,69.01,23.04;Karasjok,69.47,25.51;Lakselv,70.05,24.97;Hammerfest,70.66,23.68;Honningsvåg,70.98,25.97;Mehamn,71.04,27.85;Berlevåg,70.86,29.09;Tana bru,70.20,28.19;Vesisaari,70.07,29.75;Vuoreija,70.37,31.11;Kirkkoniemi,69.73,30.05;Bardufoss,69.06,18.54;Finnsnes,69.23,17.98;Narvik,68.44,17.43;Harstad,68.80,16.54;Andenes,69.32,16.12;Sortland,68.69,15.42;Lødingen,68.41,15.99;Svolvær,68.23,14.57;Leknes,68.15,13.61;Bodø,67.28,14.40;Fauske,67.26,15.39;Mo i Rana,66.31,14.14;Sandnessjøen,66.02,12.63;Mosjøen,65.84,13.19;Brønnøysund,65.47,12.21;Rørvik,64.86,11.24;Namsos,64.47,11.50;Steinkjer,64.01,11.50')];
 /* ---------- geometria ---------- */
 const km=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)/2*rad),y=c-a;return Math.hypot(x,y)*111.2};
 const my=lat=>Math.log(Math.tan(Math.PI/4+lat*rad/2));
-const B={w:11.5,e:31.8,s:65.2,n:71.4},W=560,Y0=my(B.n),SC=W/((B.e-B.w)*rad),H=Math.round((Y0-my(B.s))*SC);
+const B={w:9.6,e:31.8,s:63.3,n:71.4},W=560,Y0=my(B.n),SC=W/((B.e-B.w)*rad),H=Math.round((Y0-my(B.s))*SC);
 const px=lon=>(lon-B.w)*rad*SC, py=lat=>(Y0-my(lat))*SC;
 const inRing=(r,x,y)=>{let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)if((r[i+1]>y)!==(r[j+1]>y)&&x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i])c=!c;return c};
 const regionOf=(lat,lon)=>{for(const k in GEO){let c=false;for(const r of GEO[k])if(inRing(r,lon,lat))c=!c;if(c)return k}return null};
@@ -35,8 +35,8 @@ let D=null;      // {t0,saved,pts:[{lat,lon}],raw:Uint8Array[pt][model][var][tim
 let OBS=[],AUR={},F=null,VER=null,tri=null;
 let cur=0,shown=0,mode='cloud',span='night',extra=false,sel=null,playing=false,busy=false;
 const on={fi:true,se:true,no:true};
-let prefs={};try{prefs=JSON.parse(localStorage.getItem(KEY+'-p'))||{}}catch(e){}
-const savePrefs=()=>{try{localStorage.setItem(KEY+'-p',JSON.stringify({on,base:$('base').value,rad:$('rad').value}))}catch(e){}};
+let prefs={};try{prefs=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify({on,base:$('base').value,rad:$('rad').value}))}catch(e){}};
 if(prefs.on)for(const k in on)on[k]=prefs.on[k]!==false;
 if(!on.fi&&!on.se&&!on.no)on.fi=true;
 const say=(t,p,retry)=>{const m=$('msg');m.hidden=!t;if(!t)return;m.firstElementChild.textContent=t;$('bar').hidden=p==null;$('bar').firstElementChild.style.width=(p||0)*100+'%';
@@ -47,8 +47,8 @@ const get=async(u,type='json',ms=25000)=>{const c=new AbortController,t=setTimeo
 const hourNow=()=>Math.floor(Date.now()/36e5)*3600;
 async function fetchObs(){
  const h=hourNow(),iso=s=>new Date(s*1000).toISOString().slice(0,19)+'Z',m=new Map;
- const add=(lat,lon,n,t,v)=>{if(!isFinite(v)||!isFinite(lat)||!isFinite(lon)||lat<65.2||lon<11)return;const k=lat.toFixed(3)+lon.toFixed(3);if(!m.has(k))m.set(k,{lat,lon,n,o:[]});m.get(k).o.push([t,v])};
- const fmi=get(`https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple&bbox=20,65.5,31,70.2&parameters=n_man&timestep=60&starttime=${iso(h-PAST*3600)}&endtime=${iso(h)}`,'text').then(x=>{
+ const add=(lat,lon,n,t,v)=>{if(!isFinite(v)||!isFinite(lat)||!isFinite(lon)||lat<63.5||lon<9.6)return;const k=lat.toFixed(3)+lon.toFixed(3);if(!m.has(k))m.set(k,{lat,lon,n,o:[]});m.get(k).o.push([t,v])};
+ const fmi=get(`https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::simple&bbox=20,63.5,31.6,70.2&parameters=n_man&timestep=60&starttime=${iso(h-PAST*3600)}&endtime=${iso(h)}`,'text').then(x=>{
   const d=new DOMParser().parseFromString(x,'text/xml'),g=(e,n)=>e.getElementsByTagNameNS('*',n)[0]?.textContent.trim()||'';
   for(const e of d.getElementsByTagNameNS('*','BsWfsElement')){const[a,o]=g(e,'pos').split(/\s+/).map(Number),v=parseFloat(g(e,'ParameterValue'));if(v>=0&&v<=9)add(a,o,'',Date.parse(g(e,'Time'))/1000,Math.min(v,8)/8)}});
  const smhi=get('https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/16/station-set/all/period/latest-hour/data.json').then(j=>{
@@ -67,9 +67,9 @@ async function fetchAurora(){
  const n=v=>v==null||!isFinite(+v)?null:+v;a.bz=n(f(m).bz_gsm);a.v=n(f(s).proton_speed);return a}
 function choosePts(){
  const pts=[],far=(a,o,d)=>pts.every(p=>km(a,o,p.lat,p.lon)>=d),add=(a,o)=>pts.push({lat:+a.toFixed(3),lon:+o.toFixed(3)});
- for(const s of OBS)if(pts.length<48&&far(s.lat,s.lon,14)&&regionOf(s.lat,s.lon))add(s.lat,s.lon);
- for(const p of PLACES)if(far(p.lat,p.lon,16))add(p.lat,p.lon);
- for(const d of[46,38,32])for(let a=65.4;a<71.2;a+=.18)for(let o=12;o<31.6;o+=.45)if(pts.length<MAXPTS&&far(a,o,d)&&regionOf(a,o))add(a,o);
+ for(const s of OBS)if(far(s.lat,s.lon,32)&&regionOf(s.lat,s.lon))add(s.lat,s.lon);
+ for(const p of PLACES)if(far(p.lat,p.lon,24))add(p.lat,p.lon);
+ for(const d of[60,52,46,40])for(let a=63.6;a<71.2;a+=.18)for(let o=10;o<31.6;o+=.45)if(pts.length<MAXPTS&&far(a,o,d)&&regionOf(a,o))add(a,o);
  return pts}
 async function fetchModels(pts,t0,onp){
  const raw=new Uint8Array(pts.length*NM*NV*NT).fill(NA),N=35;let done=0;
@@ -206,7 +206,7 @@ const cloud=new CanvasLayer('',[[B.s,B.w],[B.n,B.e]],{opacity:.78}).addTo(map);
 const sat=L.tileLayer.wms('https://view.eumetsat.int/geoserver/wms',{layers:'mtg_fd:ir105_hrfi',format:'image/png',transparent:true,version:'1.1.1',opacity:.85,attribution:'© EUMETSAT'});
 const rings=[];for(const k in GEO)rings.push(L.polygon(GEO[k].map(r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i+1],r[i]]);return o}),{color:'#eef0ea',weight:.8,opacity:.45,fill:false,interactive:false}).addTo(map));
 const stG=L.layerGroup().addTo(map),labG=L.layerGroup().addTo(map);let pin=null;
-const big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi']);
+const big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi','Oulu','Kajaani','Uumaja','Namsos']);
 function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&z>=4.5||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
 function drawStations(){stG.clearLayers();if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';

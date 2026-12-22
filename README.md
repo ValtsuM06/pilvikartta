@@ -1,6 +1,6 @@
 # Pilvikartta
 
-Pilviennuste ja revontulipaikat Suomen Lappiin, Pohjois-Ruotsiin ja Pohjois-Norjaan. Sovellus on tiedostossa `index.html`.
+Pilviennuste ja revontulipaikat Pohjois-Suomeen, Pohjois-Ruotsiin ja Pohjois-Norjaan (leveyspiiristä 63,5 pohjoiseen). Sovellus on tiedostossa `index.html`.
 
 Muokattava lähdekoodi on kansiossa `src`. Rakennus: `cd src && npm install && python3 build.py`, valmis sivu syntyy tiedostoon `src/out/index.html`.
 

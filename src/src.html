@@ -93,7 +93,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 </head>
 <body>
 <header><h1>Pilvikartta</h1>
-<div class="tabs" id="regions" role="group" aria-label="Alueet"><button data-r="fi" aria-pressed="true">Lappi</button><button data-r="se" aria-pressed="true">Ruotsi</button><button data-r="no" aria-pressed="true">Norja</button></div>
+<div class="tabs" id="regions" role="group" aria-label="Alueet"><button data-r="fi" aria-pressed="true">Suomi</button><button data-r="se" aria-pressed="true">Ruotsi</button><button data-r="no" aria-pressed="true">Norja</button></div>
 </header>
 <div id="mapbox"><div id="map"></div>
 <div id="msg" role="status" hidden><span></span><div id="bar"><i></i></div></div>
@@ -114,7 +114,7 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <details><summary>Miten ennuste lasketaan</summary>
 <p>Sovellus hakee pilvet kahdeksasta säämallista ja vertaa niitä sääasemien pilvihavaintoihin Suomessa ja Ruotsissa. Malli, joka on viime tunteina osunut oikeaan lähialueella, saa enemmän painoa. Asemien lähellä ennustetta korjataan lisäksi suoraan havainnon suuntaan. Molemmat korjaukset heikkenevät, mitä pidemmälle eteenpäin katsot.</p>
 <p>Näkyvyysprosentti kertoo, kuinka suuri osa taivaasta on vapaana. Ala- ja keskipilvet lasketaan peittäviksi, yläpilvi puoliksi läpinäkyväksi. Mukana on myös taivas noin 35 km pohjoiseen. Hämärä pudottaa prosenttia, ja erimieliset mallit laskevat paikan sijoitusta.</p>
-<p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 40 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
+<p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 50 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
 <p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
 <p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </details>
