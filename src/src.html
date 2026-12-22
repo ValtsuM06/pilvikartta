@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Pilvikartta</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#10171c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pilvikartta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="/*ICON*/">
+<link rel="icon" href="/*ICON*/">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500&display=swap">
+<style>/*LEAFLET_CSS*/</style>
+<style>
+:root{color-scheme:dark;--bg:#10171c;--bg2:#18222a;--line:#33424d;--ink:#eef0ea;--dim:#a9b6bb;
+--clear:#35c78f;--near:#a5dcae;--high:#9c98ea;--mid:#e6bd58;--low:#dc6b4a}
+*{box-sizing:border-box;min-width:0;border-radius:0!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans",Optima,Candara,"Gill Sans",sans-serif;display:grid;overflow:hidden;
+grid-template:auto minmax(0,54fr) auto minmax(0,46fr)/minmax(0,1fr);height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px;padding:0 12px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:500;margin:0;line-height:1.1}
+h1{font-size:24px}h2{font-size:23px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:6px 16px 0;border-bottom:1px solid var(--line)}
+header h1{flex:1}
+.tabs{display:flex;gap:6px}.tabs button{padding:0 10px;color:var(--dim);border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--clear)}
+#regions{width:100%;margin-left:-10px}
+#mapbox{position:relative;overflow:hidden}
+#map{position:absolute;inset:0;background:#0b1115}
+.leaflet-container{font:inherit}
+.leaflet-tile-pane .base{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.72) contrast(.95)}
+.leaflet-bar{border:0!important;box-shadow:none!important}
+.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
+.leaflet-control-attribution{background:#10171cd0!important;color:var(--dim)!important;font-size:11px}
+.leaflet-control-attribution a{color:var(--ink)!important}
+#legend{position:absolute;z-index:500;left:0;bottom:0;background:#10171ce8;padding:7px 12px;font-size:14px;line-height:1.35;margin:0;list-style:none}
+#legend li{display:flex;gap:8px;align-items:center}
+#legend i{width:16px;height:12px;flex:none}
+#msg{position:absolute;z-index:600;top:0;left:0;right:56px;background:var(--bg);padding:9px 16px;font-size:16px}
+#msg[hidden]{display:none}#msg button{text-decoration:underline;padding:0 6px;min-height:32px}
+#bar{height:2px;background:var(--line);margin-top:6px}#bar i{display:block;height:100%;width:0;background:var(--clear);transition:width .4s}
+#fine{position:absolute;z-index:500;right:0;bottom:22px;background:var(--ink);color:#10171c;font-weight:500}
+#fine[hidden]{display:none}
+#time{padding:4px 16px 6px;border-block:1px solid var(--line);background:var(--bg2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
+#play{width:64px;padding:0;border:1px solid var(--dim)}
+#when{font-family:Alegreya,Georgia,serif;font-size:21px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+#when small{font:15px "Alegreya Sans",Optima,sans-serif;color:var(--dim)}
+#strip{display:block;width:100%;height:28px}
+.scrub{grid-column:1/-1;position:relative;margin-top:6px}
+#t{position:absolute;inset:-8px 0;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize}
+#t::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:40px;background:var(--ink);border:0}
+#t::-moz-range-thumb{width:12px;height:40px;background:var(--ink);border:0}
+.ends{display:flex;justify-content:space-between;color:var(--dim);font-size:14px}
+main{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+section{margin-bottom:26px}
+p{margin:6px 0;max-width:62ch}.dim{color:var(--dim)}
+.filt{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin:4px 0 6px}
+.filt label{display:flex;align-items:center;gap:8px;color:var(--dim)}
+select{background:var(--bg2);border:1px solid var(--line);height:44px;padding:0 8px;font-size:16px}
+#list{list-style:none;margin:0;padding:0}
+#list button{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}
+#list b{font-size:19px;font-weight:500}#list em{font-style:normal;font-size:20px;font-weight:700}
+#list span{color:var(--dim);font-size:15px}#list span:last-of-type{text-align:right}
+.hb{grid-column:1/-1;height:5px;margin-top:6px;background:var(--line);display:block}.hb i{display:block;height:100%}
+#spot[hidden]{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sky{display:block;width:100%;height:150px;margin:6px 0 10px}
+.models{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:8px 0;font-size:16px}
+.models .tr{height:9px;background:var(--line);position:relative}.models .tr i{position:absolute;inset:0 auto 0 0;background:var(--dim)}
+.models .me{font-weight:700}.models .me+.tr i{background:var(--ink)}
+.models span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
+a{color:var(--ink)}a.go{display:inline-block;padding:10px 16px;background:var(--ink);color:#10171c;text-decoration:none;font-weight:500}
+#aur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}
+#aur b{display:block;font:500 27px/1.1 Alegreya,Georgia,serif}#aur span{color:var(--dim);font-size:15px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;border-top:1px solid var(--line);list-style:none}
+summary::after{content:"Avaa";margin-left:auto;color:var(--dim)}details[open] summary::after{content:"Sulje"}
+.pin{background:var(--ink);border:3px solid #10171c;width:16px!important;height:16px!important;margin:-8px 0 0 -8px!important;outline:2px solid var(--ink)}
+.lab{background:none!important;border:0!important;box-shadow:none!important;color:#fff;font:500 14px "Alegreya Sans",Optima,sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000;padding:0 0 0 2px!important}
+.lab::before{display:none}
+@media(max-width:899px){#mapbox{display:flex;flex-direction:column}#map{position:relative;flex:1}#legend{position:static;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:1px 8px;font-size:13px;padding:6px 16px;background:var(--bg)}#legend li{gap:5px;white-space:nowrap}#legend i{width:11px;height:11px}#fine{bottom:70px}}
+@media(min-width:900px){body{grid-template:auto minmax(0,1fr) auto/390px minmax(0,1fr)}
+header{grid-column:1/-1;padding-block:4px 0}header h1{flex:none;font-size:28px;margin-right:12px}#regions{width:auto;flex:1}
+main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-column:2;grid-row:2}#time{grid-column:2;grid-row:3}}
+@media(max-width:380px){#legend{font-size:12px;padding:5px 8px;gap:1px 4px}.tabs button{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Pilvikartta</h1>
+<div class="tabs" id="modes" role="group" aria-label="Näkymä"><button data-m="cloud" aria-pressed="true">Ennuste</button><button data-m="sat" aria-pressed="false">Satelliitti nyt</button></div>
+<div class="tabs" id="regions" role="group" aria-label="Alueet"><button data-r="fi" aria-pressed="true">Suomen Lappi</button><button data-r="se" aria-pressed="true">Ruotsi</button><button data-r="no" aria-pressed="true">Norja</button></div>
+</header>
+<div id="mapbox"><div id="map"></div>
+<div id="msg" role="status" hidden><span></span><div id="bar"><i></i></div></div>
+<ul id="legend"></ul>
+<button id="fine" hidden>Tarkenna tämä alue</button></div>
+<div id="time"><button id="play">Toista</button><div id="when"><span></span><small></small></div>
+<div class="scrub"><canvas id="strip"></canvas><input id="t" type="range" min="0" max="48" step="1" value="0" aria-label="Ennusteen kellonaika"></div></div>
+<main>
+<section id="spot" hidden></section>
+<section><h2 id="besth">Parhaat paikat</h2>
+<div class="tabs" id="span" style="margin-left:-10px"><button data-s="hour" aria-pressed="true">Valittu tunti</button><button data-s="night" aria-pressed="false">Seuraava yö</button></div>
+<div class="filt"><label>Lähtö <select id="base"></select></label><label>Säde <select id="rad"><option value="0">koko alue</option><option value="60">60 km</option><option value="120">120 km</option><option value="200">200 km</option><option value="350">350 km</option></select></label></div>
+<ol id="list"></ol><p id="note" class="dim"></p></section>
+<section><h2>Revontulet</h2><div id="aur"></div><p id="aurt"></p></section>
+<section><h2>Kuinka hyvin mallit osuvat juuri nyt</h2><div id="ver"></div></section>
+<details><summary>Miten ennuste lasketaan</summary>
+<p>Sovellus hakee pilvet kahdeksasta säämallista ja vertaa niitä sääasemien pilvihavaintoihin Suomessa ja Ruotsissa. Malli, joka on viime tunteina osunut oikeaan lähialueella, saa enemmän painoa. Asemien lähellä ennustetta korjataan lisäksi suoraan havainnon suuntaan. Molemmat korjaukset heikkenevät, mitä pidemmälle eteenpäin katsot.</p>
+<p>Näkyvyysprosentti kertoo, kuinka suuri osa taivaasta on vapaana. Ala- ja keskipilvet lasketaan peittäviksi, yläpilvi puoliksi läpinäkyväksi. Mukana on myös taivas noin 35 km pohjoiseen. Hämärä pudottaa prosenttia, ja erimieliset mallit laskevat paikan sijoitusta.</p>
+<p>Vinoviivoitus kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 40 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
+<p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
+<p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+</details>
+</main>
+<script>/*LEAFLET_JS*/</script>
+<script>/*DELAUNATOR*/</script>
+<script>const GEO=/*GEO*/;</script>
+<script>/*APP*/</script>
+</body>
+</html>
