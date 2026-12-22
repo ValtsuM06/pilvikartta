@@ -31,7 +31,7 @@ const sunEl=(ms,lat,lon)=>{const d=ms/864e5+2440587.5-2451545,g=(357.529+.985600
  return Math.asin(Math.sin(lat*rad)*Math.sin(de)+Math.cos(lat*rad)*Math.cos(de)*Math.cos(st-ra))/rad};
 const darkF=el=>clamp((-el-6)/6,0,1);
 /* ---------- tila ---------- */
-let DEP=0,OV=null,RI=[],GW=null,DR={};
+let DEP=0,OV=null,GW=null,DR={};
 let D=null;      // {t0,saved,pts:[{lat,lon}],raw:Uint8Array[pt][model][var][time]}
 let OBS=[],AUR={},F=null,VER=null,tri=null;
 let cur=0,shown=0,mode='cloud',span='night',extra=false,sel=null,playing=false,busy=false;
@@ -61,12 +61,11 @@ async function fetchObs(){
  return l}
 async function fetchAurora(){
  const u='https://services.swpc.noaa.gov/';
- const[k,m,s,r,g]=await Promise.allSettled([get(u+'products/noaa-planetary-k-index-forecast.json'),get(u+'products/summary/solar-wind-mag-field.json'),get(u+'products/summary/solar-wind-speed.json'),get('https://space.fmi.fi/MIRACLE/RWC/data/r_index_latest_fi.json'),get(u+'text/aurora-nowcast-hemi-power.txt','text')]);
+ const[k,m,s,g]=await Promise.allSettled([get(u+'products/noaa-planetary-k-index-forecast.json'),get(u+'products/summary/solar-wind-mag-field.json'),get(u+'products/summary/solar-wind-speed.json'),get(u+'text/aurora-nowcast-hemi-power.txt','text')]);
  const a={};
  if(k.status==='fulfilled'&&Array.isArray(k.value))a.kp=k.value.map(x=>Array.isArray(x)?[x[0],x[1]]:[x.time_tag,x.kp]).map(([t,v])=>[Date.parse(String(t).replace(' ','T').replace(/Z?$/,'Z'))/1000,parseFloat(v)]).filter(x=>isFinite(x[0])&&isFinite(x[1]));
  const f=x=>x.status==='fulfilled'?(Array.isArray(x.value)?x.value[0]:x.value)||{}:{};
  const n=v=>v==null||!isFinite(+v)?null:+v;a.bz=n(f(m).bz_gsm);a.v=n(f(s).proton_speed);
- RI=r.status==='fulfilled'?Object.values(r.value.data||{}).map(x=>({n:String(x.Asema),lat:+x.Leveyspiiri,lon:+x.Pituuspiiri,r:n(x['R-luku']),hi:+x['Ylempi raja-arvo'],lo:+x['Alempi raja-arvo'],t:Date.parse(String(x.Aika).replace(' ','T'))})).filter(x=>x.r!=null&&x.lo>0&&x.hi>0&&Date.now()-x.t<36e5):[];
  GW=null;if(g.status==='fulfilled'){const l=g.value.trim().split('\n').filter(x=>/^\d{4}-/.test(x)).pop();if(l)GW=n(l.trim().split(/\s+/)[2])}
  return a}
 async function fetchOvation(){
@@ -113,7 +112,7 @@ async function load(force){
  if(busy)return;busy=true;
  try{
   if(!D){const c=restore();if(c){D=c;rebuild(true)}}
-  const fresh=D&&!D.partial&&Date.now()-D.saved<TTL;
+  const fresh=D&&!D.partial&&D.t0===hourNow()&&Date.now()-D.saved<TTL;
   if(!D)say('Haetaan havaintoja sääasemilta',.05);
   const ap=loadAurora();loadDrive();
   OBS=await fetchObs();
@@ -197,10 +196,9 @@ const edge=(lat,lon,ms,kp)=>{const mlt=(ms/36e5)%24+2.5+(lon-19)/15;return lat-2
 const amp=kp=>clamp(.15+.15*kp,0,1);
 const ovAtP=(lat,lon)=>{const a=Math.floor(lat),o=Math.floor(lon),u=lat-a,v=lon-o,g=(x,y)=>OV.g[(x+90)*360+((y%360)+360)%360];return(g(a,o)*(1-v)+g(a,o+1)*v)*(1-u)+(g(a+1,o)*(1-v)+g(a+1,o+1)*v)*u};
 const live=ms=>OV&&Math.abs(ms-Date.now())<36e5&&Math.abs(OV.t-Date.now())<3*36e5;
-const nearR=(lat,lon)=>{let b=null,d=1e9;for(const x of RI){const q=km(lat,lon,x.lat,x.lon);if(q<d){d=q;b=x}}return b&&d<250?{...b,d}:null};
 function aurIdx(lat,lon,ms){ // 0–10, null jos ennustetta ei ole
  const k=kpAt(ms);if(k==null)return null;const e=edge(lat,lon,ms,k);let x=10*amp(k)*(e>=0?1-clamp((e-8)/10,0,.4):clamp(1+e/5,0,1));
- if(live(ms)){let m=0;for(let q=0;q<=4;q++)m=Math.max(m,Math.sqrt(ovAtP(lat+q,lon)/100)*(1-q*.12));x=(x+10*m)/2;const r=nearR(lat,lon);if(r&&r.d<200){if(r.r>=r.hi)x=Math.max(x,8);else if(r.r>=r.lo)x=Math.max(x,5)}}
+ if(live(ms)){let m=0;for(let q=0;q<=4;q++)m=Math.max(m,Math.sqrt(ovAtP(lat+q,lon)/100)*(1-q*.12));x=(x+10*m)/2}
  return clamp(x,0,10)}
 const word=x=>x<2?'hyvin heikko':x<4?'heikko':x<6?'kohtalainen':x<8?'hyvä':'erinomainen';
 const AB={w:-20,e:62,s:57,n:77},AW=330,AY=my(AB.n),AH=Math.round((AY-my(AB.s))/((AB.e-AB.w)*rad)*AW),ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ax=ac.getContext('2d'),ai=ax.createImageData(AW,AH);
@@ -254,7 +252,7 @@ const stG=L.layerGroup().addTo(map),labG=L.layerGroup().addTo(map);let pin=null;
 const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaja']),big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi','Oulu','Kajaani','Uumaja','Namsos']);
 function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&(z>=4.5||z>=3.5&&main.has(p.n))||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
 function drawStations(){stG.clearLayers();
- if(mode==='aur'){if(Math.round(shown)===0)for(const x of RI){const c=x.r>=x.hi?'#eef5a3':x.r>=x.lo?'#35c78f':'#59646b';L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',iconSize:[13,13],html:`<div style="width:13px;height:13px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(x.n)}: R-luku ${fi(x.r)}, revontulet ${x.r>=x.hi?'todennäköisiä':x.r>=x.lo?'mahdollisia':'epätodennäköisiä'}`).addTo(stG)}return}
+ if(mode==='aur')return;
 if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
@@ -329,10 +327,9 @@ function drawAur(){
  $('aurh').textContent=`${p.n} klo ${clock(ms)}`;
  const e=k==null?0:edge(p.lat,p.lon,ms,k),el=sunEl(ms,p.lat,p.lon);
  $('aurt').innerHTML=x==null?'Kp-ennustetta ei ole tälle ajalle.':`<span class="big">${fi(x)}</span>/ 10, ${word(x)}. ${x<1?'Revontulia tuskin näkyy.':e>=0?'Revontulet voivat näkyä korkealla taivaalla.':e>-4?'Revontulet jäävät todennäköisesti matalalle pohjoiseen.':'Revontulia tuskin näkyy näin etelässä.'}${el>-6?' Nyt on liian valoisaa.'.replace('Nyt',h?'Silloin':'Nyt'):el>-12?' Taivas on vielä hämärä.':''}`;
- const kn=kpAt(Date.now()),r=nearR(p.lat,p.lon),o=OV&&live(Date.now())?ovAtP(p.lat,p.lon):null,row=(v,n,t)=>`<div><dt>${v}</dt><dd>${n}<small>${t}</small></dd></div>`;
+ const kn=kpAt(Date.now()),o=OV&&live(Date.now())?ovAtP(p.lat,p.lon):null,row=(v,n,t)=>`<div><dt>${v}</dt><dd>${n}<small>${t}</small></dd></div>`;
  $('idx').innerHTML=[
   kn==null?'':row('Kp '+fi(kn),'Koko maapallon aktiivisuus',kn<3?'Rauhallista. Pohjoisessa näkyy silti usein revontulia.':kn<5?'Vilkasta. Revontulet ulottuvat etelämmäs.':'Geomagneettinen myrsky. Revontulia voi näkyä koko Suomessa.'),
-  r?row('R '+fi(r.r),`Magneettinen häiriö, ${esc(r.n)}`,`Revontulet ${r.r>=r.hi?'todennäköisiä':r.r>=r.lo?'mahdollisia':'epätodennäköisiä'} juuri nyt. Mahdollisia, kun R on yli ${fi(r.lo)}, ja todennäköisiä, kun se on yli ${fi(r.hi)}.`):'',
   o==null?'':row(fi(o,0)+' %','Todennäköisyys paikan yläpuolella','NOAA:n malli noin tunnin päähän.'),
   AUR.bz==null?'':row(fi(AUR.bz)+' nT','Aurinkotuulen Bz',AUR.bz<=-5?'Selvästi miinuksella: vahvistaa revontulia lähituntien aikana.':AUR.bz<0?'Hieman miinuksella: auttaa vähän.':'Ei miinuksella: ei vahvista revontulia nyt.'),
   AUR.v==null?'':row(fi(AUR.v,0),'Aurinkotuulen nopeus, km/s',AUR.v<400?'Hidas.':AUR.v<550?'Tavallista nopeampi.':'Nopea: hyvä merkki.'),
@@ -378,6 +375,6 @@ function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTM
 regs();fitAll();labels();load();
 new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot();drawAur()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(F){drawStrip();spot()}});
-const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};
+const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>6e5)loadAurora()};
 document.addEventListener('visibilitychange',again);setInterval(again,6e4);addEventListener('online',()=>load());
 }

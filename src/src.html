@@ -112,19 +112,19 @@ main{grid-column:1;grid-row:2/4;border-right:1px solid var(--line)}#mapbox{grid-
 <div id="home">
 <div class="tabs" id="views" role="group" aria-label="Tiedot"><button data-v="places" aria-pressed="true">Paikat</button><button data-v="aurora" aria-pressed="false">Revontulet</button><button data-v="acc" aria-pressed="false">Tarkkuus</button></div>
 <section data-view="places"><h2 id="besth">Parhaat paikat</h2>
-<div class="filt"><label>Mistä <select id="base"></select></label><label>Lähtöaika <input type="time" id="dep" required></label><label>Ajoa enintään <select id="drv"><option value="1">1 h</option><option value="2">2 h</option><option value="3" selected>3 h</option><option value="4">4 h</option><option value="6">6 h</option><option value="99">ei rajaa</option></select></label></div>
+<div class="filt"><label>Mistä <select id="base"></select></label><label>Lähtöaika <input type="time" id="dep" required></label><label>Ajoaika <select id="drv"><option value="1">max 1 h</option><option value="2">max 2 h</option><option value="3" selected>max 3 h</option><option value="4">max 4 h</option><option value="6">max 6 h</option><option value="99">ei rajaa</option></select></label></div>
 <p id="plan"></p>
 <ol id="list"></ol><p id="note" class="dim"></p></section>
 <section data-view="aurora" hidden><h2 id="aurh">Revontulet</h2><p id="aurt"></p>
 <canvas id="kp" role="img" aria-label="Revontuli-indeksi tunneittain"></canvas><p class="dim">Indeksi tunneittain. Valitse hetki painamalla pylvästä, niin kartta näyttää revontulien paikan silloin.</p>
-<h2 class="sub">Aktiivisuus nyt</h2><dl id="idx"></dl></section>
+<h2 class="sub">Aktiivisuus nyt</h2><dl id="idx"></dl><p><a href="https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa">Ilmatieteen laitoksen revontulisivu</a> näyttää viralliset mittaukset Suomesta.</p></section>
 <section data-view="acc" hidden><h2>Mallien osuvuus juuri nyt</h2><div id="ver"></div>
 <label class="chk"><input type="checkbox" id="extra"> Näytä kartalla sääasemat ja epävarmat alueet</label><p class="dim">Asemat ovat neliöitä: vihreä on selkeä, tumma pilvinen. Epävarmat alueet näkyvät vinoviivoina.</p>
 <details><summary>Miten ennuste lasketaan</summary>
 <p>Sovellus hakee pilvet kahdeksasta säämallista ja vertaa niitä sääasemien pilvihavaintoihin Suomessa ja Ruotsissa. Malli, joka on viime tunteina osunut oikeaan lähialueella, saa enemmän painoa. Asemien lähellä ennustetta korjataan lisäksi suoraan havainnon suuntaan. Molemmat korjaukset heikkenevät, mitä pidemmälle eteenpäin katsot.</p>
 <p>Näkyvyysprosentti kertoo, kuinka suuri osa taivaasta on vapaana. Ala- ja keskipilvet lasketaan peittäviksi, yläpilvi puoliksi läpinäkyväksi. Mukana on myös taivas noin 35 km pohjoiseen. Hämärä pudottaa prosenttia.</p>
 <p>Paras paikka valitaan lähtöaikasi mukaan. Ajoaika lasketaan maanteitä pitkin, ja taivas arvioidaan kahden tunnin ajalta siitä, kun olet perillä. Sijoitusta laskevat erimieliset mallit, heikompi revontuliennuste ja pitkä ajomatka. Ajoajassa ei ole mukana taukoja eikä talvikeliä.</p>
-<p>Revontuli-indeksi (0–10) on tämän sovelluksen oma arvio. Se perustuu NOAA:n Kp-ennusteeseen, paikan magneettiseen leveyteen ja kellonaikaan. Nykyhetken arviossa ovat mukana myös NOAA:n OVATION-malli ja Ilmatieteen laitoksen R-luku. Se ei huomioi pilviä.</p>
+<p>Revontuli-indeksi (0–10) on tämän sovelluksen oma arvio. Se perustuu NOAA:n Kp-ennusteeseen, paikan magneettiseen leveyteen ja kellonaikaan. Nykyhetken arviossa on mukana myös NOAA:n OVATION-malli. Se ei huomioi pilviä.</p>
 <p>Haalea väri kartalla tarkoittaa, että mallit ovat eri mieltä. Silloin kannattaa katsoa satelliittikuvaa ja asemien havaintoja eikä luottaa yhteen väriin. Kartan peruspisteet ovat noin 50 km välein; Tarkenna-nappi hakee lähennettyyn näkymään tiheämmät pisteet.</p>
 <p>Asemien mittarit eivät aina näe ohutta yläpilveä. Norjasta ei ole mukana havaintoja, joten siellä ennuste nojaa enemmän malleihin.</p>
 <p class="dim">Tiedot: <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, MET Norway, DWD, Météo-France, UK Met Office, DMI, NOAA, ECCC; CC BY 4.0), <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a> (CC BY 4.0), <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, EUMETSAT. Ajoajat <a href="https://project-osrm.org/">OSRM</a>. Kartta © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
