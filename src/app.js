@@ -70,16 +70,17 @@ function choosePts(){
  for(const s of OBS)if(far(s.lat,s.lon,32)&&regionOf(s.lat,s.lon))add(s.lat,s.lon);
  for(const p of PLACES)if(far(p.lat,p.lon,24))add(p.lat,p.lon);
  for(const d of[60,52,46,40])for(let a=63.6;a<71.2;a+=.18)for(let o=10;o<31.6;o+=.45)if(pts.length<MAXPTS&&far(a,o,d)&&regionOf(a,o))add(a,o);
- return pts}
-async function fetchModels(pts,t0,onp){
+ const n=Math.ceil(pts.length/35),r=[];pts.sort((a,b)=>Math.round(a.lat-b.lat)||a.lon-b.lon);for(let i=0;i<n;i++)for(let j=i;j<pts.length;j+=n)r.push(pts[j]);return r}
+async function fetchModels(pts,t0,onp,part){
+ const ok=[];
  const raw=new Uint8Array(pts.length*NM*NV*NT).fill(NA),N=35;let done=0;
  const jobs=[];for(let i=0;i<pts.length;i+=N)jobs.push(i);
  const run=async i=>{const c=pts.slice(i,i+N);
   const u='https://api.open-meteo.com/v1/forecast?latitude='+c.map(p=>p.lat)+'&longitude='+c.map(p=>p.lon)+'&hourly='+VARS+'&models='+MODELS.map(m=>m.id)+`&past_hours=${PAST}&forecast_hours=${HOURS}&timeformat=unixtime&timezone=GMT`;
   for(let k=0;;k++)try{let j=await get(u,'json',45000);if(!Array.isArray(j))j=[j];if(j.length!==c.length)throw Error('vajaa vastaus');
    j.forEach((L,q)=>MODELS.forEach((m,mi)=>VARS.forEach((v,vi)=>{const a=L.hourly[v+'_'+m.id];if(!a)return;L.hourly.time.forEach((t,ti)=>{const h=Math.round((t-t0)/3600)+PAST,x=a[ti];if(h>=0&&h<NT&&x!=null&&isFinite(x))raw[(((i+q)*NM+mi)*NV+vi)*NT+h]=clamp(Math.round(x),0,100)})})));
-   onp(++done/jobs.length);return}
-  catch(e){if(k>=3)throw e;if(e.status===429){for(let s=61;s>0;s--){say(`Säädata rajoittaa hakuja. Jatkan ${s} sekunnin päästä.`,done/jobs.length);await wait(1000)}}else await wait(1200*(k+1))}};
+   ok.push(i);onp(++done/jobs.length);return}
+  catch(e){if(k>=3)throw e;if(e.status===429){if(part&&ok.length){const q=ok.flatMap(i=>pts.slice(i,i+N).map((_,k)=>i+k)),L=NM*NV*NT,u=new Uint8Array(q.length*L);q.forEach((a,b)=>u.set(raw.subarray(a*L,(a+1)*L),b*L));part(q.map(a=>({...pts[a]})),u);part=null}for(let s=61;s>0;s--){say(`${D&&D.partial?'Näytössä karkea ennuste. Tarkka':'Säädata rajoittaa hakuja. Ennuste'} valmistuu noin ${s} sekunnin päästä.`,done/jobs.length);await wait(1000)}}else await wait(1200*(k+1))}};
  const q=[...jobs],w=async()=>{while(q.length)await run(q.shift())};await Promise.all([w(),w(),w()]);
  if(raw.every(x=>x===NA))throw Error('tyhjä vastaus');
  return raw}
@@ -90,14 +91,14 @@ async function load(force){
  if(busy)return;busy=true;
  try{
   if(!D){const c=restore();if(c){D=c;rebuild(true)}}
-  const fresh=D&&Date.now()-D.saved<TTL;
+  const fresh=D&&!D.partial&&Date.now()-D.saved<TTL;
   if(!D)say('Haetaan havaintoja sääasemilta',.05);
   const ap=fetchAurora().then(a=>{AUR=a;drawAur()}).catch(()=>{});
   OBS=await fetchObs();
   if(D)rebuild();
   if(!fresh||force){
    const t0=hourNow(),pts=choosePts();say('Haetaan kahdeksan säämallia',.1);
-   const raw=await fetchModels(pts,t0,p=>say('Haetaan kahdeksan säämallia',.1+.9*p));
+   const raw=await fetchModels(pts,t0,p=>say('Haetaan kahdeksan säämallia',.1+.9*p),D&&!D.partial?null:(q,u)=>{D={t0,saved:Date.now(),pts:q,raw:u,partial:true};rebuild(true)});
    const keep=shown+(D?D.t0:t0)/3600;D={t0,saved:Date.now(),pts,raw};store();rebuild(true);if(shown)setT(clamp(Math.round(keep-t0/3600),0,48),true)}
   say('');await ap
  }catch(e){console.warn(e);say(D?`Uusin haku ei onnistunut. Näytössä klo ${clock(D.saved)} haetut tiedot.`:'Säätietoja ei saatu haettua. Tarkista verkkoyhteys.',null,true)}
@@ -198,7 +199,7 @@ function paint(){
  lx.putImageData(img,0,0);
  cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.drawImage(lo,0,0,W*S,H*S);cx.globalCompositeOperation='destination-in';cx.drawImage(mask,0,0);cx.globalCompositeOperation='source-over'}
 /* ---------- kartta ---------- */
-const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:12,maxBounds:[[61,0],[74.5,44]],zoomSnap:.25,attributionControl:true});
+const map=L.map('map',{zoomControl:false,minZoom:3.25,maxZoom:12,maxBounds:[[61,0],[74.5,44]],zoomSnap:.25,attributionControl:true});
 map.attributionControl.setPrefix(false);L.control.zoom({position:'topright',zoomInTitle:'Lähennä',zoomOutTitle:'Loitonna'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'base',maxZoom:12,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://open-meteo.com/">Open-Meteo</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
 const CanvasLayer=L.ImageOverlay.extend({_initImage(){this._image=cv;cv.classList.add('leaflet-image-layer');if(this._zoomAnimated)cv.classList.add('leaflet-zoom-animated');cv.onselectstart=cv.onmousemove=()=>false}});
@@ -206,8 +207,8 @@ const cloud=new CanvasLayer('',[[B.s,B.w],[B.n,B.e]],{opacity:.78}).addTo(map);
 const sat=L.tileLayer.wms('https://view.eumetsat.int/geoserver/wms',{layers:'mtg_fd:ir105_hrfi',format:'image/png',transparent:true,version:'1.1.1',opacity:.85,attribution:'© EUMETSAT'});
 const rings=[];for(const k in GEO)rings.push(L.polygon(GEO[k].map(r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i+1],r[i]]);return o}),{color:'#eef0ea',weight:.8,opacity:.45,fill:false,interactive:false}).addTo(map));
 const stG=L.layerGroup().addTo(map),labG=L.layerGroup().addTo(map);let pin=null;
-const big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi','Oulu','Kajaani','Uumaja','Namsos']);
-function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&z>=4.5||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
+const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaja']),big=new Set(['Rovaniemi','Kiruna','Tromssa','Ivalo','Alta','Luleå','Bodø','Sodankylä','Kirkkoniemi','Kilpisjärvi','Oulu','Kajaani','Uumaja','Namsos']);
+function labels(){labG.clearLayers();const z=map.getZoom();for(const p of PLACES)if(on[p.r]&&(big.has(p.n)&&(z>=4.5||z>=3.5&&main.has(p.n))||z>=7.25))L.circleMarker([p.lat,p.lon],{radius:2.5,color:'#fff',weight:0,fillOpacity:1,fillColor:'#fff',interactive:false}).bindTooltip(p.n,{permanent:true,direction:'right',className:'lab',offset:[2,0]}).addTo(labG)}
 function drawStations(){stG.clearLayers();if(mode==='cloud'&&(!extra||Math.round(shown)>0))return;
  for(const s of OBS){const r=regionOf(s.lat,s.lon);if(r&&!on[r])continue;const v=s.o[0][1],c=v<=.25?'#35c78f':v<=.65?'#c9ccc6':'#59646b';
   L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',iconSize:[11,11],html:`<div style="width:11px;height:11px;background:${c};border:2px solid #fff"></div>`}),keyboard:false}).bindTooltip(`${esc(s.n)}: havainto klo ${clock(s.o[0][0]*1000)}, pilveä ${Math.round(v*100)} %`).addTo(stG)}}
@@ -217,7 +218,7 @@ map.on('click',e=>{if(!D)return;let b=null,bd=26;for(const p of PLACES)if(on[p.r
  const{lat,lng}=e.latlng;if(!b){if(!regionOf(lat,lng))return;b={n:'Valittu kohta',lat,lon:lng,r:regionOf(lat,lng)};b.loc=locate(lat,lng);b.locN=locate(Math.min(lat+.32,71.2),lng)}pick(b)});
 /* tarkennus */
 let fineN=0;
-const fineBtn=()=>{$('fine').hidden=!(D&&mode==='cloud'&&map.getZoom()>=7.5&&finePts().length>5)};
+const fineBtn=()=>{$('fine').hidden=!(D&&!D.partial&&mode==='cloud'&&map.getZoom()>=7.5&&finePts().length>5)};
 function finePts(){const b=map.getBounds(),o=[],step=Math.max((b.getNorth()-b.getSouth())/7,.05),sl=Math.max((b.getEast()-b.getWest())/7,.12);
  for(let a=b.getSouth()+step/2;a<b.getNorth();a+=step)for(let l=b.getWest()+sl/2;l<b.getEast();l+=sl)if(regionOf(a,l)&&D.pts.every(p=>km(a,l,p.lat,p.lon)>step*111*.45))o.push({lat:+a.toFixed(3),lon:+l.toFixed(3)});return o}
 $('fine').onclick=async()=>{if(busy||!D)return;busy=true;$('fine').hidden=true;const add=finePts(),d=D;try{say('Tarkennetaan aluetta',.1);const raw=await fetchModels(add,d.t0,p=>say('Tarkennetaan aluetta',p));
@@ -305,6 +306,6 @@ function ui(){if(!F)return;const h=Math.round(cur),ms=msAt(h);$('when').innerHTM
 regs();fitAll();labels();load();
 new ResizeObserver(()=>{map.invalidateSize();if(F){drawStrip();spot()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(F){drawStrip();spot()}});
-const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(Date.now()-D.saved>TTL)load()};
+const again=()=>{if(document.visibilityState!=='visible'||playing||!D)return;if(D.partial||Date.now()-D.saved>TTL)load()};
 document.addEventListener('visibilitychange',again);setInterval(again,6e4);addEventListener('online',()=>load());
 }
