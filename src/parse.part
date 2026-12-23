@@ -1,0 +1,13 @@
+const okC=(a,o)=>typeof a==='number'&&typeof o==='number'&&a>=54&&a<=72&&o>=0&&o<=45;
+function parseList(t){
+ const out=[],seen=new Set,add=(a,o,n,x)=>{if(!okC(a,o))return;const k=a.toFixed(5)+','+o.toFixed(5);if(seen.has(k))return;seen.add(k);out.push([+a.toFixed(5),+o.toFixed(5),String(n||'').slice(0,120),String(x||'').slice(0,400)])};
+ let j=null;try{j=JSON.parse(t.replace(/^\uFEFF?\s*\)\]\}'/,''))}catch(e){}
+ if(j){
+  if(Array.isArray(j.features)){for(const f of j.features){const c=f.geometry&&f.geometry.coordinates,p=f.properties||{};if(c)add(+c[1],+c[0],p.name||p.Title||(p.location||{}).name,p.description||p.Comment)}return out}
+  // Google Mapsin lista: kohde = [.., [.. [null,null,lat,lon] ..], nimi, muistiinpano]
+  const coord=(x,d)=>{if(!Array.isArray(x)||d>4)return null;if(x.length>=4&&x[0]==null&&x[1]==null&&okC(x[2],x[3]))return[x[2],x[3]];for(const y of x){const c=coord(y,d+1);if(c)return c}return null};
+  const walk=x=>{if(!Array.isArray(x))return;if(Array.isArray(x[1])&&(typeof x[2]==='string'||x[2]===null)){const c=coord(x[1],0);if(c){add(c[0],c[1],x[2],typeof x[3]==='string'?x[3]:'');return}}if(x.length>=4&&x[0]==null&&x[1]==null&&okC(x[2],x[3])){add(x[2],x[3]);return}x.forEach(walk)};
+  walk(j);return out}
+ if(/<kml/i.test(t)){const d=new DOMParser().parseFromString(t,'text/xml'),g=(e,n)=>e.getElementsByTagNameNS('*',n)[0]?.textContent.trim()||'';for(const e of d.getElementsByTagNameNS('*','Placemark')){const c=g(e,'coordinates').split(/[\s,]+/).map(Number);add(c[1],c[0],g(e,'name'),g(e,'description'))}return out}
+ for(const l of t.split(/\r?\n/)){const m=l.match(/(-?\d{2}\.\d{3,})\s*[,;| ]\s*(-?\d{1,2}\.\d{3,})/);if(m)add(+m[1],+m[2],l.split(/[,;|]/)[0].replace(/[\d."]+/g,'').trim())}
+ return out}

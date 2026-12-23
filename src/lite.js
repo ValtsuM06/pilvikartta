@@ -1,0 +1,24 @@
+/* Varakartta laitteille, joissa ei ole WebGL-tukea: piirtää alueet, pilvet ja nimet tavalliselle canvakselle */
+function LiteMap(el,geo,draw){
+ const cv=document.createElement('canvas'),H={},D={places:[],own:[],stat:[]},M=new Set;cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';el.append(cv);let x=.553,y=.24,z=3.4,raf=0;
+ const sc=()=>512*2**z,W=()=>el.clientWidth,Hh=()=>el.clientHeight,fire=(t,e)=>(H[t]||[]).forEach(f=>f(e)),lim=()=>{x=Math.min(.63,Math.max(.49,x));y=Math.min(.31,Math.max(.17,y));z=Math.min(12,Math.max(2.6,z))};
+ const project=c=>{const[a,b]=Array.isArray(c)?c:[c.lng,c.lat],m=merc(b,a),q={x:(m[0]-x)*sc()+W()/2,y:(m[1]-y)*sc()+Hh()/2};q.dist=p=>Math.hypot(p.x-q.x,p.y-q.y);return q};
+ const un=(X,Y)=>{const a=(X-W()/2)/sc()+x,b=(Y-Hh()/2)/sc()+y;return{lng:a*360-180,lat:(2*Math.atan(Math.exp(Math.PI*(1-2*b)))-Math.PI/2)*180/Math.PI}};
+ const paths=()=>geo.features.map(f=>{const p=new Path2D;for(const g of f.geometry.coordinates)for(const r of g){r.forEach((c,i)=>{const q=project(c);i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y)});p.closePath()}return[f.properties.k,p]});
+ function paint(){raf=0;const w=W(),h=Hh(),r=Math.min(devicePixelRatio||1,2);if(!w||!h)return;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);const P=paths();if(!A.clearBase){g.fillStyle=C.water;g.fillRect(0,0,w,h);g.fillStyle=C.land;for(const[,p]of P)g.fill(p,'evenodd')}
+  draw(g,w,h,un,P);g.strokeStyle='rgba(238,240,234,.6)';g.lineWidth=.8;for(const[,p]of P)g.stroke(p);
+  const sq=(c,s,f,e)=>{const q=project(c);if(q.x<-9||q.y<-9||q.x>w+9||q.y>h+9)return null;g.fillStyle=e;g.fillRect(q.x-s/2-1,q.y-s/2-1,s+2,s+2);g.fillStyle=f;g.fillRect(q.x-s/2,q.y-s/2,s,s);return q};
+  for(const f of D.stat)sq(f.geometry.coordinates,9,{as0:'#3cc28f',as1:'#c9ccc6',as2:'#4d5a62'}[f.properties.i],'#fff');for(const f of D.own)sq(f.geometry.coordinates,z>7?8:4,'#e3f2a0','#10181d');
+  g.font='500 14px "Alegreya Sans",sans-serif';g.textBaseline='middle';g.lineJoin='round';const B=[];for(const f of[...D.places].sort((a,b)=>a.properties.z-b.properties.z)){if(f.properties.z>z)continue;const q=project(f.geometry.coordinates),t=g.measureText(f.properties.n).width,b=[q.x-4,q.y-9,q.x+t+10,q.y+9];if(B.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]))continue;B.push(b);if(!sq(f.geometry.coordinates,4,'#fff','#10181d'))continue;g.strokeStyle='rgba(12,19,23,.9)';g.lineWidth=3;g.strokeText(f.properties.n,q.x+6,q.y);g.fillStyle='#fff';g.fillText(f.properties.n,q.x+6,q.y)}
+  for(const m of M){const q=project(m.c);m.el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%)`}}
+ const re=()=>{raf=raf||requestAnimationFrame(paint)},moved=()=>{lim();re();fire('move')};let P=new Map,pd=0,mv=false;
+ cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.offsetX,e.offsetY]);mv=false;pd=0;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(P.size===1){if(Math.hypot(n[0]-o[0],n[1]-o[1])<3&&!mv)return;mv=true;x-=(n[0]-o[0])/sc();y-=(n[1]-o[1])/sc();P.set(e.pointerId,n);moved()}else{P.set(e.pointerId,n);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)z+=Math.log2(d/pd);pd=d;mv=true;moved()}});
+ const up=e=>{if(!P.delete(e.pointerId))return;if(!mv&&e.type==='pointerup')fire('click',{point:{x:e.offsetX,y:e.offsetY},lngLat:un(e.offsetX,e.offsetY)});else if(!P.size)fire('moveend')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();const a=un(e.offsetX,e.offsetY);z-=e.deltaY/400;lim();const q=project([a.lng,a.lat]);x+=(q.x-e.offsetX)/sc();y+=(q.y-e.offsetY)/sc();moved();clearTimeout(H.t);H.t=setTimeout(()=>fire('moveend'),300)},{passive:false});
+ const A={lite:true,clearBase:false,on(t,f){(H[t]=H[t]||[]).push(f)},once(){},getLayer:()=>null,setPaintProperty(){},setLayoutProperty(){},setLayerZoomRange(){},hasImage:()=>true,addLayer(){},getSource:k=>({setData(d){D[k]=d.features;re()}}),triggerRepaint:re,project,getZoom:()=>z,
+  getBounds(){const a=un(0,Hh()),b=un(W(),0);return new maplibregl.LngLatBounds([a.lng,a.lat],[b.lng,b.lat])},queryRenderedFeatures:()=>[],getCanvas:()=>cv,resize:re,
+  fitBounds(b,o){const p=o.padding,a=merc(b.getNorth(),b.getWest()),c=merc(b.getSouth(),b.getEast()),w=W()-p.left-p.right,h=Hh()-p.top-p.bottom;z=Math.log2(Math.min(w/(c[0]-a[0]),h/(c[1]-a[1]))/512);x=(a[0]+c[0])/2+(p.right-p.left)/2/sc();y=(a[1]+c[1])/2+(p.bottom-p.top)/2/sc();moved()},
+  easeTo(o){if(o.zoom!=null)z=o.zoom;const m=merc(o.center[1],o.center[0]);x=m[0];y=m[1];moved();fire('moveend')},zoomIn(){z+=.7;moved();fire('moveend')},zoomOut(){z-=.7;moved();fire('moveend')},
+  mark(m,on){if(on){M.add(m);m.el.style.position='absolute';m.el.style.left=m.el.style.top='0';el.append(m.el)}else{M.delete(m);m.el.remove()}re()}};
+ return A}
