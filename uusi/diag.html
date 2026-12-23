@@ -145,7 +145,7 @@ body.lite #tools .z{display:grid}
 <details><summary>Miten pilvet lasketaan</summary>
 <p>Pohjana on pohjoismaiden sääpalvelujen yhteinen MEPS-malli, jonka laskentaruutu on 2,5 kilometriä. Sovellus hakee sen noin 16 kilometrin välein koko alueelta ja tihentää pisteitä itsestään, kun lähennät karttaa.</p>
 <p>Rinnalle haetaan Ilmatieteen laitoksen meteorologien viimeistelemä ennuste ja kuusi muuta säämallia. Kaikkia verrataan pilvihavaintoihin Suomen ja Ruotsin sääasemilla ja Norjan lentokentillä viimeisten 12 tunnin ajalta. Malli, joka on osunut oikeaan lähialueella, saa enemmän painoa. Sovellus muistaa mallien osuvuuden myös edellisiltä käyttökerroiltasi.</p>
-<p>Asemien lähellä ennustetta korjataan suoraan havainnon suuntaan. Korjaus vaimenee muutamassa tunnissa. Mitä pidemmälle katsot, sitä pehmeämmin pilvien reunat piirtyvät, koska yksittäisen pilven paikkaa ei voi tietää vuorokauden päähän.</p>
+<p>Havaintojen lähellä ennustetta korjataan suoraan havainnon suuntaan. Korjaus ulottuu noin 75 kilometrin päähän ja vaimenee illan mittaan. Mitä pidemmälle katsot, sitä pehmeämmin pilvien reunat piirtyvät, koska yksittäisen pilven paikkaa ei voi tietää vuorokauden päähän.</p>
 <p>Mallit antavat arvon tunnin välein. Puolen tunnin kohdalla pilvet on siirretty niiden mitatun liikkeen mukaan.</p>
 <p>Näkyvyysprosentti on vapaan taivaan osuus. Puolet siitä tulee paikan yläpuolelta ja puolet siitä suunnasta pohjoisessa, jossa revontulten pitäisi näkyä. Ala- ja keskipilvi peittävät, yläpilvi peittää puoliksi.</p></details>
 <details><summary>Miten revontulet lasketaan</summary>
@@ -190,17 +190,17 @@ function Engine(Del){
    for(let x=0;x<GW;x++){let s=0,n=0;for(let y=0;y<Math.min(r,GH);y++){s+=tmp[y*GW+x];n++}for(let y=0;y<GH;y++){if(y+r<GH){s+=tmp[(y+r)*GW+x];n++}if(y-r-1>=0){s-=tmp[(y-r-1)*GW+x];n--}a[y*GW+x]=s/n}}}}
  /* q: {NF,P,M,meps:Uint8[NF][T,l,m,h][nM],S:Float32[NF][8][nP] (sT,sl,sm,sh,wT,wL,w0,a),res:[[lat,lon,g]],lead} */
  function blend(q){
-  const NF=q.NF,P=q.P,M=q.M,nP=P.n,nM=M?M.n:0,G=new Uint8Array(NF*C*4),cg=new Float32Array(C),cn=new Float32Array(C).fill(.5),o=[0,0,0];
-  for(const[a,l,g]of q.res){const X=gx(l),Y=gy(a),kmc=Math.cos(a*rad)*111.2*(B.e-B.w)/GW,R=Math.ceil(125/kmc);for(let j=Math.max(0,Y-R|0);j<=Math.min(GH-1,Y+R);j++)for(let i=Math.max(0,X-R|0);i<=Math.min(GW-1,X+R);i++){const d=((i+.5-X)**2+(j+.5-Y)**2)*kmc*kmc/2025,k=Math.exp(-d);cg[j*GW+i]+=k*g;cn[j*GW+i]+=k}}
+  const NF=q.NF,P=q.P,M=q.M,nP=P.n,nM=M?M.n:0,G=new Uint8Array(NF*C*4),cg=new Float32Array(C),cn=new Float32Array(C).fill(.3),o=[0,0,0];
+  for(const[a,l,g]of q.res){const X=gx(l),Y=gy(a),kmc=Math.cos(a*rad)*111.2*(B.e-B.w)/GW,R=Math.ceil(190/kmc);for(let j=Math.max(0,Y-R|0);j<=Math.min(GH-1,Y+R);j++)for(let i=Math.max(0,X-R|0);i<=Math.min(GW-1,X+R);i++){const d=((i+.5-X)**2+(j+.5-Y)**2)*kmc*kmc/5625,k=Math.exp(-d);cg[j*GW+i]+=k*g;cn[j*GW+i]+=k}}
   for(let i=0;i<C;i++)cg[i]/=cn[i];
   const F=[0,1,2,3].map(()=>new Float32Array(C));
   for(let h=0;h<NF;h++){let has=false,full=true;
    if(M&&q.meps){has=true;const I=M.I,K=M.K;for(let v=0;v<4;v++){const a=q.meps.subarray((h*4+v)*nM,(h*4+v+1)*nM),f=F[v];for(let i=0,z=0;i<C;i++,z+=3){const A=a[I[z]],Bb=a[I[z+1]],D=a[I[z+2]],u=K[z],w=K[z+1],k=K[z+2];if(A!==NA&&Bb!==NA&&D!==NA)f[i]=(A*u+Bb*w+D*k)*.01;else{let s=0,n=0;if(A!==NA){s+=A*u;n+=u}if(Bb!==NA){s+=Bb*w;n+=w}if(D!==NA){s+=D*k;n+=k}if(n>.2)f[i]=s/n*.01;else{f[i]=-1;full=false}}}}
     // yksittäisen pilven paikka on sitä epävarmempi, mitä pidemmälle katsotaan
     const r=h<3?0:h<9?1:h<18?2:h<30?3:4;if(r&&full)for(const f of F)blur(f,r)}
-   const S=q.S.subarray(h*8*nP,(h+1)*8*nP),I=P.I,K=P.K,cf=Math.exp(-(h+q.lead)/2.5),z0=h*C*4;
+   const S=q.S.subarray(h*8*nP,(h+1)*8*nP),I=P.I,K=P.K,cf=Math.exp(-(h+q.lead)/7),z0=h*C*4;
    for(let i=0,z=0;i<C;i++,z+=3){const a=I[z],b=I[z+1],c=I[z+2],u=K[z],v=K[z+1],w=K[z+2],g=k=>S[k*nP+a]*u+S[k*nP+b]*v+S[k*nP+c]*w;
-    let w0=g(6),wT=g(4),wL=g(5),mt=has?F[0][i]:-1;if(mt<0)w0=0;const n=wT+w0,nl=wL+w0;if(n<=0)continue;
+    let w0=g(6),wT=g(4),wL=g(5),mt=has?F[0][i]:-1;if(mt<0)w0=0;const n=wT+w0,nl=wL+w0;if(n<=0){if(h){const e=z0+4*i,p=e-C*4;G[e]=G[p];G[e+1]=G[p+1];G[e+2]=G[p+2];G[e+3]=G[p+3]*.8}continue}
     const T=(g(0)+(w0?w0*mt:0))/n,l=nl>0?(g(1)+(w0?w0*F[1][i]:0))/nl:0,m=nl>0?(g(2)+(w0?w0*F[2][i]:0))/nl:0,hh=nl>0?(g(3)+(w0?w0*F[3][i]:0))/nl:0;
     fit(l,m,hh,T+cg[i]*cf,o);const e=z0+4*i;G[e]=o[0]*255+.5;G[e+1]=o[1]*255+.5;G[e+2]=o[2]*255+.5;G[e+3]=g(7)*255+.5}}
   return{G,FL:flow(G,NF)}}
@@ -527,7 +527,7 @@ function mapStyle(here,geo){
    {id:'tunturit',type:'symbol',source:v,'source-layer':'mountain_peak',minzoom:9.5,filter:['<=',['get','rank'],3],layout:{'text-field':['concat',nm,['case',['has','ele'],['concat','\n',['to-string',['round',['get','ele']]],' m'],'']],'text-font':R,'text-size':12,'text-max-width':8},paint:{'text-color':'#b9b6a6',...halo}},
    {id:'kylat',type:'symbol',source:v,'source-layer':'place',minzoom:8.2,filter:['all',['match',['get','class'],['town','village','hamlet','suburb'],true,false],['<=',['get','rank'],['step',['zoom'],12,9.5,14,11,30]]],layout:{'text-field':nm,'text-font':R,'text-size':z(8,12.5,12,15),'text-max-width':8},paint:{'text-color':'#d5dad3',...halo}},
    {id:'asemat',type:'symbol',source:'stat',layout:{'icon-image':['get','i'],'icon-allow-overlap':true,'icon-ignore-placement':true}},
-   {id:'omat',type:'symbol',source:'own',layout:{'icon-image':'oma','icon-size':z(4,.42,7,.6,10,.95),'icon-allow-overlap':true,'icon-ignore-placement':true}},
+   {id:'omat',type:'symbol',source:'own',layout:{'icon-image':'oma','icon-size':z(3.5,.24,5.5,.36,7.5,.62,10,.95),'icon-allow-overlap':true,'icon-ignore-placement':true}},
    {id:'paikat',type:'symbol',source:'places',filter:['<=',['get','z'],['zoom']],layout:{'symbol-sort-key':['get','z'],'icon-image':'piste','icon-anchor':'center','text-field':['get','n'],'text-font':F,'text-size':z(4,13.5,8,16),'text-anchor':'left','text-offset':[.42,-.04],'text-padding':3,'text-optional':false},paint:{'text-color':'#fff','text-halo-color':'rgba(12,19,23,.9)','text-halo-width':1.4}}]}}
 const merc=(lat,lon)=>[(lon+180)/360,(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2];
 const VS=`#version 300 es
@@ -756,13 +756,18 @@ async function fetchOM(d,onp){
    j.forEach((L,q)=>ids.forEach((m,mi)=>VARS.forEach((v,vi)=>{const a=L.hourly[v+'_'+m.id];if(!a)return;L.hourly.time.forEach((t,ti)=>{const h=Math.round((t-d.t0)/3600)+PAST,x=a[ti];if(h>=0&&h<NT&&x!=null&&isFinite(x))d.raw[(((i+q)*NM+OM0+mi)*4+vi)*NT+h]=clamp(Math.round(x),0,100)})})));
    onp(++done/n0);break}catch(e){if(e.status===429||k>=2)throw e;await wait(1200*(k+1))}}};
  await Promise.all([run(),run()])}
+// täyttää mallin välistä puuttuvat tunnit suoralla (osa ennusteista on harvemmin kuin tunnin välein)
+function fillGaps(d,m){for(let i=0;i<nP;i++)for(let v=0;v<4;v++){const o=((i*NM+m)*4+v)*NT,r=d.raw;let p=-1;for(let h=0;h<NT;h++){if(r[o+h]===NA)continue;if(p>=0&&h-p>1&&h-p<=6)for(let k=p+1;k<h;k++)r[o+k]=Math.round(r[o+p]+(r[o+h]-r[o+p])*(k-p)/(h-p));p=h}}}
+const mepsRaw=d=>{const n=d.ML.length/2;for(let i=0;i<nP;i++)for(let v=0;v<4;v++)for(let h=0;h<NT;h++)d.raw[(i*NM*4+v)*NT+h]=d.meps[(h*4+v)*n+i]};
 async function fetchMeps(d,onp){
+ // mallista tulee uusi ajo kolmen tunnin välein: tuore haku siirretään uuteen tuntiin lataamatta sitä uudelleen
+ const o=D,sh=o?(d.t0-o.t0)/3600:-1;if(o&&o.meps&&o.ML===d.ML&&o.mAt&&Date.now()-o.mAt<95*6e4&&sh>=0&&sh<=2){const n=d.ML.length/2;d.meps=new Uint8Array(NT*4*n).fill(NA);d.meps.set(o.meps.subarray(sh*4*n));d.run=o.run;d.mAt=o.mAt;mepsRaw(d);return}
  const r=await W1('cover',{sid:'fmi::forecast::meps::surface::point::multipointcoverage',pars:CPAR,ll:d.ML,h0:d.t0-PAST*3600,NT,N:99,W:6},onp);if(r.part<.25)throw Error('MEPS puuttuu '+r.part.toFixed(2));
- d.meps=r.out;d.run=r.run;d.mb=r.bytes;const n=d.ML.length/2;for(let i=0;i<nP;i++)for(let v=0;v<4;v++)for(let h=0;h<NT;h++)d.raw[(i*NM*4+v)*NT+h]=r.out[(h*4+v)*n+i]}
+ d.meps=r.out;d.run=r.run;d.mAt=Date.now();mepsRaw(d)}
 async function fetchEdited(d){
- let r=null;for(const pars of[CPAR,['TotalCloudCover']]){r=await W1('cover',{sid:'fmi::forecast::edited::weather::scandinavia::point::multipointcoverage',pars,ll:PL,h0:d.t0-PAST*3600,NT,N:58,W:2});if(r.part>.2){const np=pars.length;for(let i=0;i<nP;i++)for(let v=0;v<np;v++)for(let h=0;h<NT;h++)d.raw[((i*NM+1)*4+v)*NT+h]=r.out[(h*np+v)*nP+i];return}}throw Error('ei arvoja')}
+ let r=null;for(const pars of[CPAR,['TotalCloudCover']]){r=await W1('cover',{sid:'fmi::forecast::edited::weather::scandinavia::point::multipointcoverage',pars,ll:PL,h0:d.t0-PAST*3600,NT,N:58,W:2});if(r.part>.2){const np=pars.length;for(let i=0;i<nP;i++)for(let v=0;v<np;v++)for(let h=0;h<NT;h++)d.raw[((i*NM+1)*4+v)*NT+h]=r.out[(h*np+v)*nP+i];fillGaps(d,1);return}}throw Error('ei arvoja')}
 let omT=0,saveT=0;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{if(D)db.set('d',{t0:D.t0,saved:D.saved,raw:D.raw,meps:D.meps,run:D.run,got:D.got,ML:D.ML,v:3})},400)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{if(D)db.set('d',{t0:D.t0,saved:D.saved,raw:D.raw,meps:D.meps,run:D.run,mAt:D.mAt,got:D.got,ML:D.ML,v:3})},400)};
 async function load(force){
  if(busy)return;busy=true;clearTimeout(omT);
  try{
@@ -783,7 +788,7 @@ async function load(force){
    // muiden mallien tuntikiintiö voi täyttyä; yritetään hetken päästä uudelleen
    if(!d.got.om)omT=setTimeout(()=>{if(D===d)fetchOM(d,()=>{}).then(()=>{SRC.om=d.got.om=true;rebuild();save()},()=>{})},70000)}
   say('');await Promise.allSettled([ap,op]);showSrc()
- }catch(e){console.warn(e);say(D?`Uusi haku ei onnistunut. Näytössä klo ${clock(D.saved)} haetut tiedot.`:'Säätietoja ei saatu haettua. Tarkista verkkoyhteys.',null,true)}
+ }catch(e){console.warn(e);if(!D)$('besth').textContent='Ennustetta ei saatu';say(D?`Uusi haku ei onnistunut. Näytössä klo ${clock(D.saved)} haetut tiedot.`:'Säätietoja ei saatu haettua. Tarkista verkkoyhteys.',null,true)}
  finally{busy=false}}
 const setNow=()=>{cur=shown=nowH();$('t').value=cur};
 /* ---------- oma ennuste ---------- */
@@ -806,9 +811,9 @@ function stationStats(){
  return st}
 function weights(st,lat,lon,skip){const z=zone(lat,lon),K=[];let near=0;for(const s of st)if(s!==skip){const d=km(lat,lon,s.lat,s.lon)/130;if(d<3){const k=Math.exp(-d*d);K.push([s,k]);near+=k}}
  return MODELS.map((M,m)=>{let a=prior(m,z)*.8,b=.8;for(const[s,k]of K)if(s.err[m]!=null){a+=k*s.err[m];b+=k}return a/b})}
-const mWeight=(m,sk,lead)=>MODELS[m].p*Math.exp(-(sk-.3)*Math.exp(-Math.max(lead,0)/14)/.14);
+const mWeight=(m,sk,lead)=>MODELS[m].p*Math.exp(-(sk-.3)*Math.exp(-Math.max(lead,0)/14)/.08);
 function mix(vals,sk,lead){const c=[0,0,0,0],s=[0,0,0,0],w=[];vals.forEach((x,m)=>{w[m]=x[0]==null?0:mWeight(m,sk[m],lead);for(let v=0;v<4;v++)if(x[v]!=null){c[v]+=w[m]*x[v];s[v]+=w[m]}});const r=c.map((x,v)=>s[v]?x/s[v]:null);return r[0]==null?null:{T:r[0],l:r[1]||0,m:r[2]||0,h:r[3]||0}}
-const corr=(rs,lat,lon)=>{let a=0,b=.5;for(const s of rs){const k=Math.exp(-((km(lat,lon,s.lat,s.lon)/45)**2));a+=k*s.res;b+=k}return a/b};
+const corr=(rs,lat,lon)=>{let a=0,b=.3;for(const s of rs){const k=Math.exp(-((km(lat,lon,s.lat,s.lon)/75)**2));a+=k*s.res;b+=k}return a/b};
 let seq=0;
 async function rebuild(){
  if(!D)return;const d=D,my=++seq,nM=D.ML.length/2;
@@ -835,7 +840,7 @@ const kind=(T,l,m,h)=>T<.2?'clear':T<.4?'near':l>=.4?'low':m>=.4?'mid':l>=m&&l>=
 // puolet yläpuolelta, puolet näkölinjalta pohjoiseen: pilven etäisyys riippuu sen korkeudesta ja revontulten korkeuskulmasta
 function score(p,h){const c=p.sc||(p.sc={k:AV,v:{}});if(c.k!==AV){c.k=AV;c.v={}}const k=h*2;if(c.v[k])return c.v[k];
  const s=sample(p.lat,p.lon,h),a=aur(p,h),e=clamp(a&&a.elev||25,10,75)*rad,t=1/Math.tan(e)/111.2,hi=71.3,L=sample(Math.min(p.lat+1.2*t,hi),p.lon,h).l,M=sample(Math.min(p.lat+5*t,hi),p.lon,h).m,H=sample(Math.min(p.lat+9*t,hi),p.lon,h).h;
- const vis=.5*open(s)+.5*(1-L)*(1-M)*(1-.5*H),ms=msAt(h),dark=Aurora.sky(ms,p.lat,p.lon,10),i=a?a.index:null,moon=dark>0?Aurora.sky(ms,p.lat,p.lon,i??3)/dark:1,v=vis*dark;
+ const vis=.5*open(s)+.5*(1-L)*(1-M)*(1-.5*H),ms=msAt(h),dark=clamp((-Aurora.sun(ms,p.lat,p.lon)-6)/6,0,1),i=a?a.index:null,moon=dark>0?clamp(Aurora.sky(ms,p.lat,p.lon,i??3)/dark,0,1):1,v=vis*dark;
  const r={s,v,vis,dark,i,rank:v*(.6+.4*moon)*(.78+.22*s.a)*(i==null?.8:.5+.5*Math.min(i/5,1))};if(a!==undefined)c.v[k]=r;return r}
 const word=x=>x<1?'hyvin heikko':x<2.5?'heikko':x<4.5?'kohtalainen':x<6.5?'hyvä':'erinomainen';
 /* ---------- kartta ---------- */
@@ -850,7 +855,7 @@ map.on('error',e=>{console.warn('kartta',e.error&&e.error.message);if(e.sourceId
 map.once('load',()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)}
 const marker=el=>{if(!LITE)return new maplibregl.Marker({element:el});const m={el,c:[0,0],setLngLat(c){m.c=c;return m},addTo(){map.mark(m,true);return m},remove(){map.mark(m,false);return m}};return m};
 const B=E.B,box=(b)=>[...merc(b.n,b.w),...merc(b.s,b.e)],CB=box(B),AN={w:-6,e:50,s:59,n:75.8,nx:46,ny:36},AB=box(AN);
-const c3=k=>COL[k].map(x=>x/255),zf=m=>clamp(1-(m.getZoom()-10.3)/3,.3,1);let ready=false,texH=-1,texG=0;
+const c3=k=>COL[k].map(x=>x/255),zf=m=>clamp(1.06-(m.getZoom()-7)/6,.34,1);let ready=false,texH=-1,texG=0;
 const cloudL=glLayer('pilvet',FSC,CB,['A','Z','F','M'],m=>!R||texH<0||!(mode==='cloud'||mode==='sat'&&si>12)?null:{g:texG,al:zf(m),grey:mode==='sat'?1:0,hatch:extra&&mode==='cloud'?9*(devicePixelRatio||1):0,sz:[E.GW,E.GH],cC:c3('clear'),cN:c3('near'),cH:c3('high'),cM:c3('mid'),cL:c3('low')});
 const aurL=glLayer('revontulet',FSA,AB,['A','Z','F','I','J','M'],m=>mode!=='aur'||!amOK?null:{g:texG,gi:amG,veil:veil&&R&&texH>=0?1:0,al:zf(m),sz:[E.GW,E.GH],iz:[AN.nx,AN.ny],cb:CB});
 function cloudTex(h){ // tuntien h0 ja h0+1 kentät näytönohjaimelle
@@ -926,7 +931,7 @@ const mk=(cls)=>{const e=document.createElement('div');e.className=cls;return e}
 map.on('click',e=>{if(!R)return;const q=(l,d)=>map.getLayer(l)?map.queryRenderedFeatures([[e.point.x-d,e.point.y-d],[e.point.x+d,e.point.y+d]],{layers:[l]}):[],P2=c=>map.project([c[1],c[0]]).dist(e.point);
  if(extra&&mode==='cloud'){const s=q('asemat',12)[0];if(s){hint(s.properties.t);return}}
  let b=null,bd=26;for(const p of PLACES)if(on[p.r]){const d=P2([p.lat,p.lon]);if(d<bd){bd=d;b=p}}
- if(OWN.v){let o=null,od=Math.min(bd+4,24);for(const x of OWN.l){const d=P2(x);if(d<od){od=d;o=x}}if(o)b=ownPt(o)}
+ if(OWN.v){let o=null,od=Math.min(map.getZoom()<6.5?bd-3:bd+4,24);for(const x of OWN.l){const d=P2(x);if(d<od){od=d;o=x}}if(o)b=ownPt(o)}
  const{lat,lng}=e.lngLat;if(!b){const r=regionOf(lat,lng);if(!r)return;let v=null;const f=q('kylat',16)[0]||q('tunturit',14)[0];if(f)v=f.properties['name:fi']||f.properties['name:latin']||f.properties.name;b={n:v||'Valittu kohta',lat,lon:lng,r}}pick(b)});
 map.on('mousemove',e=>{map.getCanvas().style.cursor=OWN.v&&map.getLayer('omat')&&map.queryRenderedFeatures(e.point,{layers:['omat']}).length?'pointer':''});
 function setFull(v){document.body.classList.toggle('full',v);$('full').setAttribute('aria-pressed',v);$('full').setAttribute('aria-label',v?'Pienennä kartta':'Suurenna kartta');$('full').querySelector('path').setAttribute('d',v?'M8 2v6H2M12 18v-6h6':'M2 8V2h6M18 12v6h-6');map.resize()}
@@ -995,7 +1000,7 @@ $('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;setMode(m);if(m==
 $('regions').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const n=Object.values(on).filter(Boolean).length;if(on[r]&&n===3){for(const k in on)on[k]=k===r}else if(on[r]&&n===1){for(const k in on)on[k]=true}else on[r]=!on[r];
  regs();fitAll({duration:still()?0:700});ui();list();drawStrip(true);savePrefs()};
 function regs(){for(const b of $('regions').children)b.setAttribute('aria-pressed',on[b.dataset.r]);drawMask();labels();drawStations()}
-$('extra').onchange=e=>{extra=e.target.checked;if(mode!=='cloud')setMode('cloud');paint();drawStations()};
+$('extra').onchange=e=>{extra=e.target.checked;if(mode!=='cloud')setMode('cloud');if(extra&&D&&!isNow(cur)){stop();setT(nowH())}paint();drawStations()};
 function view(v){press('views','v',v);for(const x of document.querySelectorAll('[data-view]'))x.hidden=x.dataset.view!==v;document.querySelector('main').scrollTop=0;if(v==='aurora')drawAur();if(v==='places')hero()}
 $('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view(v);if(v==='aurora')setMode('aur');else if(mode==='aur')setMode('cloud')};
 $('kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;kindL=k;list();savePrefs()};
@@ -1024,6 +1029,8 @@ function list(){
  let alt=null;for(let i=0;i<48;i++){const d=Math.ceil(Date.now()/18e5)*18e5+i*18e5,x=trips(d)[0];if(x&&(!alt||x.rank>alt.x.rank+.01))alt={d,x}}
  const day=fD.format(DEP)===fD.format(Date.now())?'tänään':'huomenna',P=$('plan');
  P.textContent=good?`Lähdet ${day} klo ${clock(DEP)} ja olet perillä noin klo ${clock(top.arr)}. Taivaasta on vapaana ${pct(top.v)}${top.a==null?'.':`, revontuli-indeksi on ${fi(top.a)}/10.`}`:`Lähtö ${day} klo ${clock(DEP)}: taivas on perillä pilvinen tai liian valoisa.`;
+ // kun mitään hyvää ei ole ajomatkan päässä, kerrotaan missä koko alueella on selkeintä seuraavan vuorokauden aikana
+ if(!good&&!(alt&&alt.x.v>=.35)){let q=null;const b0=baseP();for(const p of PLACES)if(on[p.r])for(let i=nowH();i<=Math.min(nowH()+30,48);i++){const z=score(p,i);if(z.v>.45&&(!q||z.rank>q.z.rank+.02))q={p,z,i}}if(q){const w=drive(b0,q.p),b=document.createElement('button');b.textContent=`Selkeintä koko alueella: ${q.p.n}, ${fW.format(msAt(q.i))} klo ${clock(msAt(q.i))}, ${pct(q.z.v)}${w.h?`, ajomatka ${dur(w.h)}`:''}`;b.onclick=()=>{stop();setT(q.i);back=true;pick(q.p);map.easeTo({center:[q.p.lon,q.p.lat],zoom:Math.max(map.getZoom(),7),duration:still()?0:700})};P.append(' ',b)}else P.append(' Selkeää ei ole odotettavissa koko alueella seuraavaan 30 tuntiin.')}
  if(alt&&alt.x.v>=.35&&(!top||alt.x.rank>top.rank+.08)){const b=document.createElement('button');b.textContent=`Parempi lähtöaika: klo ${clock(alt.d)}, ${alt.x.p.n} ${pct(alt.x.v)}`;b.onclick=()=>{setDep(alt.d);list();savePrefs()};P.append(' ',b)}
  $('list').innerHTML=l.map((x,i)=>{const k=kind(x.s.T,x.s.l,x.s.m,x.s.h);return`<li><button data-i="${i}"><b>${esc(x.p.gen?x.p.near:x.p.n)}</b><em>${pct(x.v)}</em><span>perillä ${clock(x.arr)}, ${NAMES[k]}${x.s.a<.65?', epävarma':''}</span><span>${x.w.h?`${x.w.ok?'':'noin '}${dur(x.w.h)}, ${Math.round(x.w.km)} km`:'lähtöpaikka'}</span><u>${x.q.map(z=>`<i style="background:${rgb(kind(z.s.T,z.s.l,z.s.m,z.s.h))};opacity:${.35+.65*z.dark}"></i>`).join('')}</u></button></li>`}).join('');
  for(const e of $('list').querySelectorAll('button'))e.onclick=()=>{const x=l[e.dataset.i];stop();setT(x.h);back=true;pick(x.p);map.easeTo({center:[x.p.lon,x.p.lat],zoom:Math.max(map.getZoom(),x.p.own?9:7),duration:still()?0:700})};
