@@ -153,7 +153,7 @@ body.lite #tools .z{display:grid}
 <p>Seuraavan tunnin ennuste käyttää aurinkotuulta, joka on jo mitattu avaruudessa ennen Maahan saapumista. Nykyhetkessä mukana ovat myös NOAA:n OVATION-malli ja Ilmatieteen laitoksen magnetometrit. Pidemmälle katsottaessa pohjana on NOAA:n Kp-ennuste, joka erehtyy usein yhdellä tai kahdella luvulla.</p>
 <p>Indeksi on tämän sovelluksen oma arvio. Se ei ennusta yksittäisiä purkauksia: hiljaisenakin iltana revontulet voivat leimahtaa muutamaksi minuutiksi.</p></details>
 <details><summary>Miten paras paikka valitaan</summary>
-<p>Ajoaika lasketaan maanteitä pitkin, ja taivas arvioidaan kahden tunnin ajalta siitä, kun olet perillä. Sijoitusta laskevat pilvet, erimieliset mallit, heikompi revontuliennuste, kirkas kuu ja pitkä ajomatka. Ajoajassa ei ole mukana taukoja eikä talvikeliä. Lähtöpaikan ja kohteiden koordinaatit lähetetään ajoaikojen laskentaan OSRM-palveluun.</p></details>
+<p>Ajoaika lasketaan maanteitä pitkin, ja taivas arvioidaan kahden tunnin ajalta siitä, kun olet perillä. Sijoitusta laskevat pilvet, erimieliset mallit, heikompi revontuliennuste, kirkas kuu ja pitkä ajomatka. Ajoajassa ei ole mukana taukoja eikä talvikeliä. Lähtöpaikan ja kohteiden koordinaatit lähetetään ajoaikojen laskentaan OSRM-palveluun. Omia katselupaikkoja ei lähetetä sinne, vaan niiden ajoaika arvioidaan lähimmän paikkakunnan kautta.</p></details>
 <details><summary>Tietolähteet</summary><div id="src"></div>
 <p class="dim"><a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a> (MEPS, ennuste, havainnot, magnetometrit, CC BY 4.0), <a href="https://open-meteo.com/">Open-Meteo</a> (ECMWF, DWD, Météo-France, UK Met Office, DMI, NOAA, CC BY 4.0), <a href="https://www.smhi.se/data">SMHI</a>, <a href="https://api.met.no/">MET Norway</a> (lentokenttien sää, CC BY 4.0), <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>, <a href="https://www.eumetsat.int/">EUMETSAT</a>, <a href="https://www.digitraffic.fi/">Fintraffic / digitraffic.fi</a> (kelikamerat, CC BY 4.0). Revontulisoikio: Zhang ja Paxton 2008. Ajoajat <a href="https://project-osrm.org/">OSRM</a>. Kartta <a href="https://openfreemap.org">OpenFreeMap</a> © OpenMapTiles, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p></details>
 </section></div>
@@ -234,16 +234,16 @@ function parseCover(x,want,h0,NT,out,np){ // out: Uint8[NT][np][n], want: 'lat,l
   const h=Math.round((+q[q.length-1]-h0)/3600);if(j<0||h<0||h>=NT)continue;const v=b[i].split(/\s+/);for(let c=0;c<np;c++){const z=parseFloat(v[c]);if(z>=0&&z<=100.5){out[(h*np+c)*nTot+j]=Math.min(100,Math.round(z));if(!c)k++}}}
  return k}
 async function fetchCover(id,pars,ll,h0,NT,onp,N=99,W=5){ // hakee arvot pisteisiin; epäonnistunut pyyntö jaetaan puoliksi
- const n=ll.length/2,np=pars.length,out=new Uint8Array(NT*np*n).fill(255),iso=s=>new Date(s*1000).toISOString().slice(0,19)+'Z';let done=0,got=0,run=null,bytes=0;
+ const n=ll.length/2,np=pars.length,out=new Uint8Array(NT*np*n).fill(255),iso=s=>new Date(s*1000).toISOString().slice(0,19)+'Z';let done=0,got=0,run=null,bytes=0,fail=0;
  const jobs=[];for(let i=0;i<n;i+=N)jobs.push([i,Math.min(n,i+N),0]);const total=n;
  const one=async()=>{while(jobs.length){const[i,e,t]=jobs.shift(),w=new Map;let u='https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id='+id+'&parameters='+pars+'&timestep=60&starttime='+iso(h0)+'&endtime='+iso(h0+(NT-1)*3600);
   for(let k=i;k<e;k++){u+='&latlon='+ll[2*k].toFixed(2)+','+ll[2*k+1].toFixed(2);w.set(Math.round(ll[2*k]*100)+','+Math.round(ll[2*k+1]*100),k)}
   const c=new AbortController,tm=setTimeout(()=>c.abort(),30000);
   try{const r=await fetch(u,{signal:c.signal});const x=await r.text();bytes+=x.length;if(!r.ok)throw Error('HTTP '+r.status);const g=parseCover(x,w,h0,NT,out,np);if(!g)throw Error('ei arvoja');got+=g;const m=x.match(/analysis-time[^>]*>\s*<gml:timePosition>([^<]+)/);if(m)run=Date.parse(m[1]);done+=e-i;onp&&onp(done/total)}
-  catch(x){if(t>2){done+=e-i;continue}if(e-i>12&&t){const m=(i+e)>>1;jobs.push([i,m,t+1],[m,e,t+1])}else{await new Promise(r=>setTimeout(r,700));jobs.push([i,e,t+1])}}
+  catch(x){if(t>2){done+=e-i;fail+=e-i;continue}if(e-i>12&&t){const m=(i+e)>>1;jobs.push([i,m,t+1],[m,e,t+1])}else{await new Promise(r=>setTimeout(r,700));jobs.push([i,e,t+1])}}
   finally{clearTimeout(tm)}}};
  await Promise.all(Array.from({length:W},one));
- return{out,got,run,bytes,part:got/(n*NT)}}
+ return{out,got,run,bytes,fail:fail/n,part:got/(n*NT)}}
 function workerMain(){const E=Engine(Delaunator);let P=null,M=null;
  onmessage=async e=>{const q=e.data;try{
   if(q.t==='mesh'){if(q.P)P=E.mesh(q.P);M=E.mesh(q.M);postMessage({id:q.id});return}
@@ -514,6 +514,7 @@ function mapStyle(here,geo){
    {id:'metsa',type:'fill',source:v,'source-layer':'landcover',minzoom:8,filter:['==',['get','class'],'wood'],paint:{'fill-color':C.land2,'fill-opacity':z(8,0,11,.8)}},
    {id:'vesi',type:'fill',source:v,'source-layer':'water',filter:['!=',['get','brunnel'],'tunnel'],paint:{'fill-color':C.water,'fill-opacity':['match',['get','class'],'ocean',1,.55]}},
    {id:'joet',type:'line',source:v,'source-layer':'waterway',minzoom:7,paint:{'line-color':'#0c1317','line-opacity':.6,'line-width':z(7,.5,13,2)}},
+   {id:'vesi2',type:'fill',source:v,'source-layer':'water',filter:['==',['get','class'],'ocean'],layout:{visibility:'none'},paint:{'fill-color':C.water,'fill-opacity':.42,'fill-antialias':false}},
    road('polut',['path','track'],12,'rgba(238,240,234,.16)',12,.5,16,1.4),
    road('pikkutiet',['minor','service'],10.5,'rgba(238,240,234,.22)',10.5,.4,16,4),
    road('yhdystiet',['tertiary'],9,'rgba(238,240,234,.3)',9,.4,16,5),
@@ -763,7 +764,7 @@ async function fetchMeps(d,onp){
  // mallista tulee uusi ajo kolmen tunnin välein: tuore haku siirretään uuteen tuntiin lataamatta sitä uudelleen
  const o=D,sh=o?(d.t0-o.t0)/3600:-1;if(o&&o.meps&&o.ML===d.ML&&o.mAt&&Date.now()-o.mAt<95*6e4&&sh>=0&&sh<=2){const n=d.ML.length/2;d.meps=new Uint8Array(NT*4*n).fill(NA);d.meps.set(o.meps.subarray(sh*4*n));d.run=o.run;d.mAt=o.mAt;mepsRaw(d);return}
  const r=await W1('cover',{sid:'fmi::forecast::meps::surface::point::multipointcoverage',pars:CPAR,ll:d.ML,h0:d.t0-PAST*3600,NT,N:99,W:6},onp);if(r.part<.25)throw Error('MEPS puuttuu '+r.part.toFixed(2));
- d.meps=r.out;d.run=r.run;d.mAt=Date.now();mepsRaw(d)}
+ d.meps=r.out;d.run=r.run;d.mAt=r.fail>.03?0:Date.now();mepsRaw(d)}
 async function fetchEdited(d){
  let r=null;for(const pars of[CPAR,['TotalCloudCover']]){r=await W1('cover',{sid:'fmi::forecast::edited::weather::scandinavia::point::multipointcoverage',pars,ll:PL,h0:d.t0-PAST*3600,NT,N:58,W:2});if(r.part>.2){const np=pars.length;for(let i=0;i<nP;i++)for(let v=0;v<np;v++)for(let h=0;h<NT;h++)d.raw[((i*NM+1)*4+v)*NT+h]=r.out[(h*np+v)*nP+i];fillGaps(d,1);return}}throw Error('ei arvoja')}
 let omT=0,saveT=0;
@@ -869,9 +870,9 @@ function drawMask(){ // valitut maat; reuna häipyy rannikon yli, vesi piirtyy p
  for(let p=0;p<2;p++){for(let y=0;y<h;y++){let s=0;for(let x=-R0;x<=R0;x++)s+=a[y*w+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[y*w+x]=s/(2*R0+1);s+=a[y*w+Math.min(x+R0+1,w-1)]-a[y*w+Math.max(x-R0,0)]}}for(let x=0;x<w;x++){let s=0;for(let y=-R0;y<=R0;y++)s+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/(2*R0+1);s+=t[Math.min(y+R0+1,h-1)*w+x]-t[Math.max(y-R0,0)*w+x]}}}
  const u=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++)u[4*i]=a[i];cloudL.set('M',w,h,u);aurL.set('M',w,h,u);map.triggerRepaint()}
 function square(n,fill,edge,w=2){const u=new Uint8Array(n*n*4),h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));for(let i=0;i<n*n;i++){const x=i%n,y=i/n|0,e=x<w||y<w||x>=n-w||y>=n-w;u.set([...h(e?edge:fill),255],4*i)}return{width:n,height:n,data:u}}
-const start=()=>{
+let start=()=>{
  for(const[k,...a]of[['oma',24,'#e3f2a0','#10181d',3],['piste',12,'#ffffff','#10181d',2],['as0',22,'#3cc28f','#ffffff',4],['as1',22,'#c9ccc6','#ffffff',4],['as2',22,'#4d5a62','#ffffff',4]])if(!map.hasImage(k))map.addImage(k,square(...a),{pixelRatio:2});
- if(!LITE){map.addLayer(cloudL,'vesi');map.addLayer(aurL,'polut')}ready=true;texH=-1;regs();drawOwn();applyMode();paint();if(mode==='aur')aurMap()};if(!LITE)map.on('style.load',start);
+ if(!LITE){map.addLayer(cloudL,'vesi');map.addLayer(aurL,'vesi2')}ready=true;texH=-1;amK='';regs();drawOwn();applyMode();paint();if(mode==='aur')aurMap()};if(!LITE)map.on('style.load',start);
 const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaja']),big=new Set(['Kirkkoniemi','Alta','Luleå','Sodankylä','Kilpisjärvi','Kajaani','Kittilä','Kuusamo','Narvik','Hammerfest','Arvidsjaur','Mo i Rana']);
 function labels(){if(!ready)return;map.getSource('places').setData(FC(PLACES.filter(p=>on[p.r]).map(p=>pt(p.lon,p.lat,{n:p.n,z:main.has(p.n)?0:big.has(p.n)?4.3:5.6}))))}
 function drawStations(){if(!ready)return;const show=extra&&mode==='cloud'&&isNow(shown);map.getSource('stat').setData(FC(!show?[]:OBS.filter(s=>!s.r||on[s.r]).map(s=>{const v=s.o[0][1];return pt(s.lon,s.lat,{i:v<=.25?'as0':v<=.65?'as1':'as2',t:`${s.n}: havainto klo ${clock(s.o[0][0]*1000)}, ${s.met?'alapilveä':'pilveä'} ${Math.round(v*100)} %`})})))}
@@ -912,7 +913,7 @@ function loadSat(){
 const satInfo=()=>{if(mode!=='sat'||!SF.length)return;if(si>12){$('when').innerHTML=`<span>Ennuste ${fD.format(msAt(satH))} klo ${clock(msAt(satH))}</span>`;return}const n=SF.filter(o=>o.ok!==null).length,bad=SF.every(o=>o.ok===false);
  $('when').innerHTML=`<span>${n<13?`Ladataan kuvia ${n}/13`:bad?'Kuvia ei saatu':`Satelliitti klo ${clock(SF[si].t)}`}</span>`;$('s0').textContent=`kuvat ${clock(SF[0].t)}–${clock(SF[12].t)}`;$('s1').textContent=R?`ennuste ${fW.format(msAt(48))} ${clock(msAt(48))} asti`:''};
 function showSat(i){const m=satMax();if(i>m)i=m;const was=si;si=i;$('st').value=i;SF.forEach((o,k)=>o.el.classList.toggle('on',k===i));if(i>12){satH=satHour(i);paint()}if(i>12!==was>12){applyMode();legend()}satInfo();if(i<=12)map.triggerRepaint()}
-function applyMode(){if(!ready)return;const s=mode==='sat'&&si<=12;for(const l of['pohja','metsa','vesi','joet'])map.setLayoutProperty(l,'visibility',s?'none':'visible');$('sat').hidden=!s;map.setPaintProperty('vesi','fill-opacity',['match',['get','class'],'ocean',mode==='sat'?.35:1,.5])}
+function applyMode(){if(!ready)return;const s=mode==='sat'&&si<=12;for(const l of['pohja','metsa','vesi','joet'])map.setLayoutProperty(l,'visibility',s?'none':'visible');map.setLayoutProperty('vesi2','visibility',mode==='aur'?'visible':'none');$('sat').hidden=!s;map.setPaintProperty('vesi','fill-opacity',['match',['get','class'],'ocean',mode==='sat'?.35:1,.5])}
 map.on('move',satPos);map.on('resize',satPos);
 /* tihennys: lähennetylle alueelle haetaan tarkan mallin lisäpisteet */
 let refT=0,refBusy=false;
