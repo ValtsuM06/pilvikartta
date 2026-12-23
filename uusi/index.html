@@ -106,6 +106,7 @@ body.full{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)!important}bod
 @media(max-width:380px){h1{font-size:21px}.tabs button{padding:0 8px}#regions button{font-size:15px}.filt{gap:6px;grid-template-columns:1.1fr 1.25fr .95fr}.filt select{padding:0 2px}#legend{font-size:13.5px}#legend .c{padding-left:7px;padding-right:3px}}
 @media(max-height:700px) and (max-width:899px){body{grid-template-rows:auto minmax(0,50fr) auto auto minmax(0,50fr)}.sky{height:128px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.lite #tools .z{display:grid}
 </style>
 </head>
 <body>
@@ -546,12 +547,12 @@ a*=mix(.55,1.,smoothstep(.45,.8,c.a));float e=abs(T-.4)/max(fwidth(T),1e-4);col=
 if(hatch>.5&&c.a<.65&&mod(gl_FragCoord.x+gl_FragCoord.y,hatch)<hatch*.22){col=vec3(.05,.08,.1);a=.8;}
 o=vec4(col,1.)*a*k*al;}`;
 const FSA=`#version 300 es
-precision highp float;in vec2 u;in vec2 w;out vec4 o;uniform sampler2D A,Z,F,I,J;uniform float g,gi,veil,al;uniform vec2 sz,iz;uniform vec4 cb;
+precision highp float;in vec2 u;in vec2 w;out vec4 o;uniform sampler2D A,Z,F,I,J,M;uniform float g,gi,veil,al;uniform vec2 sz,iz;uniform vec4 cb;
 ${BIC}
 vec3 ramp(float x){vec3 c=mix(vec3(.05,.13,.16),vec3(.07,.30,.29),smoothstep(0.,2.,x));c=mix(c,vec3(.13,.55,.42),smoothstep(2.,4.,x));c=mix(c,vec3(.32,.8,.52),smoothstep(4.,6.,x));c=mix(c,vec3(.78,.93,.56),smoothstep(6.,8.,x));return mix(c,vec3(.99,.96,.78),smoothstep(8.,10.,x));}
 void main(){float x=mix(bic(I,u,iz).r,bic(J,u,iz).r,gi)*10.2;vec3 col=ramp(x);float a=.25+.65*smoothstep(.3,3.,x),e=x/2.,l=abs(fract(e-.5)-.5)/max(fwidth(e),1e-4);
 if(x>1.)col=mix(col*.55,col,smoothstep(.2,1.4,l));
-vec2 v=(w-cb.xy)/(cb.zw-cb.xy),d=min(v,1.-v);float in_=smoothstep(0.,.03,min(d.x,d.y))*veil;if(in_>0.){vec4 c=cl(v);float T=1.-(1.-c.r)*(1.-c.g)*(1.-c.b*.6);T=smoothstep(.08,.92,T);col=mix(col,vec3(.13,.165,.19),T*.92*in_);a=mix(a,.94,T*in_);}
+vec2 v=(w-cb.xy)/(cb.zw-cb.xy),d=min(v,1.-v);float ins=step(0.,min(d.x,d.y)),land=ins*texture(M,v).r,in_=land*veil;a*=mix(.6,1.,land);if(in_>0.){vec4 c=cl(v);float T=1.-(1.-c.r)*(1.-c.g)*(1.-c.b*.6);T=smoothstep(.08,.92,T);col=mix(col,vec3(.13,.165,.19),T*.92*in_);a=mix(a,.94,T*in_);}
 vec2 r=min(u,1.-u);a*=smoothstep(0.,.06,min(r.x,r.y))*al;o=vec4(col,1.)*a;}`;
 function glLayer(id,fs,box,names,frame){ // yksi suorakaide Mercator-koordinaateissa
  const tex={};let gl,pr,vao,U={},map;
@@ -568,6 +569,30 @@ function glLayer(id,fs,box,names,frame){ // yksi suorakaide Mercator-koordinaate
    for(const k in f){const v=f[k];if(!U[k])continue;typeof v==='number'?gl.uniform1f(U[k],v):v.length===2?gl.uniform2fv(U[k],v):v.length===3?gl.uniform3fv(U[k],v):gl.uniform4fv(U[k],v)}
    gl.disable(gl.DEPTH_TEST);gl.disable(gl.STENCIL_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindVertexArray(null)}};
  return L}
+/* Varakartta laitteille, joissa ei ole WebGL-tukea: piirtää alueet, pilvet ja nimet tavalliselle canvakselle */
+function LiteMap(el,geo,draw){
+ const cv=document.createElement('canvas'),H={},D={places:[],own:[],stat:[]},M=new Set;cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';el.append(cv);let x=.553,y=.24,z=3.4,raf=0;
+ const sc=()=>512*2**z,W=()=>el.clientWidth,Hh=()=>el.clientHeight,fire=(t,e)=>(H[t]||[]).forEach(f=>f(e)),lim=()=>{x=Math.min(.63,Math.max(.49,x));y=Math.min(.31,Math.max(.17,y));z=Math.min(12,Math.max(2.6,z))};
+ const project=c=>{const[a,b]=Array.isArray(c)?c:[c.lng,c.lat],m=merc(b,a),q={x:(m[0]-x)*sc()+W()/2,y:(m[1]-y)*sc()+Hh()/2};q.dist=p=>Math.hypot(p.x-q.x,p.y-q.y);return q};
+ const un=(X,Y)=>{const a=(X-W()/2)/sc()+x,b=(Y-Hh()/2)/sc()+y;return{lng:a*360-180,lat:(2*Math.atan(Math.exp(Math.PI*(1-2*b)))-Math.PI/2)*180/Math.PI}};
+ const paths=()=>geo.features.map(f=>{const p=new Path2D;for(const g of f.geometry.coordinates)for(const r of g){r.forEach((c,i)=>{const q=project(c);i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y)});p.closePath()}return[f.properties.k,p]});
+ function paint(){raf=0;const w=W(),h=Hh(),r=Math.min(devicePixelRatio||1,2);if(!w||!h)return;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);const P=paths();if(!A.clearBase){g.fillStyle=C.water;g.fillRect(0,0,w,h);g.fillStyle=C.land;for(const[,p]of P)g.fill(p,'evenodd')}
+  draw(g,w,h,un,P);g.strokeStyle='rgba(238,240,234,.6)';g.lineWidth=.8;for(const[,p]of P)g.stroke(p);
+  const sq=(c,s,f,e)=>{const q=project(c);if(q.x<-9||q.y<-9||q.x>w+9||q.y>h+9)return null;g.fillStyle=e;g.fillRect(q.x-s/2-1,q.y-s/2-1,s+2,s+2);g.fillStyle=f;g.fillRect(q.x-s/2,q.y-s/2,s,s);return q};
+  for(const f of D.stat)sq(f.geometry.coordinates,9,{as0:'#3cc28f',as1:'#c9ccc6',as2:'#4d5a62'}[f.properties.i],'#fff');for(const f of D.own)sq(f.geometry.coordinates,z>7?8:4,'#e3f2a0','#10181d');
+  g.font='500 14px "Alegreya Sans",sans-serif';g.textBaseline='middle';g.lineJoin='round';const B=[];for(const f of[...D.places].sort((a,b)=>a.properties.z-b.properties.z)){if(f.properties.z>z)continue;const q=project(f.geometry.coordinates),t=g.measureText(f.properties.n).width,b=[q.x-4,q.y-9,q.x+t+10,q.y+9];if(B.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]))continue;B.push(b);if(!sq(f.geometry.coordinates,4,'#fff','#10181d'))continue;g.strokeStyle='rgba(12,19,23,.9)';g.lineWidth=3;g.strokeText(f.properties.n,q.x+6,q.y);g.fillStyle='#fff';g.fillText(f.properties.n,q.x+6,q.y)}
+  for(const m of M){const q=project(m.c);m.el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%)`}}
+ const re=()=>{raf=raf||requestAnimationFrame(paint)},moved=()=>{lim();re();fire('move')};let P=new Map,pd=0,mv=false;
+ cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.offsetX,e.offsetY]);mv=false;pd=0;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(P.size===1){if(Math.hypot(n[0]-o[0],n[1]-o[1])<3&&!mv)return;mv=true;x-=(n[0]-o[0])/sc();y-=(n[1]-o[1])/sc();P.set(e.pointerId,n);moved()}else{P.set(e.pointerId,n);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)z+=Math.log2(d/pd);pd=d;mv=true;moved()}});
+ const up=e=>{if(!P.delete(e.pointerId))return;if(!mv&&e.type==='pointerup')fire('click',{point:{x:e.offsetX,y:e.offsetY},lngLat:un(e.offsetX,e.offsetY)});else if(!P.size)fire('moveend')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();const a=un(e.offsetX,e.offsetY);z-=e.deltaY/400;lim();const q=project([a.lng,a.lat]);x+=(q.x-e.offsetX)/sc();y+=(q.y-e.offsetY)/sc();moved();clearTimeout(H.t);H.t=setTimeout(()=>fire('moveend'),300)},{passive:false});
+ const A={lite:true,clearBase:false,on(t,f){(H[t]=H[t]||[]).push(f)},once(){},getLayer:()=>null,setPaintProperty(){},setLayoutProperty(){},setLayerZoomRange(){},hasImage:()=>true,addLayer(){},getSource:k=>({setData(d){D[k]=d.features;re()}}),triggerRepaint:re,project,getZoom:()=>z,
+  getBounds(){const a=un(0,Hh()),b=un(W(),0);return new maplibregl.LngLatBounds([a.lng,a.lat],[b.lng,b.lat])},queryRenderedFeatures:()=>[],getCanvas:()=>cv,resize:re,
+  fitBounds(b,o){const p=o.padding,a=merc(b.getNorth(),b.getWest()),c=merc(b.getSouth(),b.getEast()),w=W()-p.left-p.right,h=Hh()-p.top-p.bottom;z=Math.log2(Math.min(w/(c[0]-a[0]),h/(c[1]-a[1]))/512);x=(a[0]+c[0])/2+(p.right-p.left)/2/sc();y=(a[1]+c[1])/2+(p.bottom-p.top)/2/sc();moved()},
+  easeTo(o){if(o.zoom!=null)z=o.zoom;const m=merc(o.center[1],o.center[0]);x=m[0];y=m[1];moved();fire('moveend')},zoomIn(){z+=.7;moved();fire('moveend')},zoomOut(){z-=.7;moved();fire('moveend')},
+  mark(m,on){if(on){M.add(m);m.el.style.position='absolute';m.el.style.left=m.el.style.top='0';el.append(m.el)}else{M.delete(m);m.el.remove()}re()}};
+ return A}
 </script>
 <script>/* Näkymä pohjoiseen: piirtää taivaan valitusta paikasta ennusteen lukujen perusteella */
 const Taivas=(()=>{
@@ -816,15 +841,18 @@ const word=x=>x<1?'hyvin heikko':x<2.5?'heikko':x<4.5?'kohtalainen':x<6.5?'hyvä
 /* ---------- kartta ---------- */
 const HERE=location.href.replace(/[^/]*([?#].*)?$/,''),FC=f=>({type:'FeatureCollection',features:f}),pt=(lon,lat,p)=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:[lon,lat]}});
 const geoFC=FC(Object.entries(GEO).map(([k,v])=>({type:'Feature',properties:{k},geometry:{type:'MultiPolygon',coordinates:v.map(r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i],r[i+1]]);o.push(o[0]);return[o]})}})));
-const LIM=[[-2,61.2],[46,73.6]],map=new maplibregl.Map({container:'map',style:mapStyle(HERE,geoFC),bounds:[[9.8,63.4],[31.8,71.3]],minZoom:2.6,maxZoom:16.5,maxBounds:LIM,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:120,renderWorldCopies:false,maxPitch:0,canvasContextAttributes:{antialias:false}});
-map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://open-meteo.com/">Open-Meteo</a>'}),'bottom-right');
+const LIM=[[-2,61.2],[46,73.6]];let map;
+try{map=new maplibregl.Map({container:'map',style:mapStyle(HERE,geoFC),bounds:[[9.8,63.4],[31.8,71.3]],minZoom:2.6,maxZoom:16.5,maxBounds:LIM,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:120,renderWorldCopies:false,maxPitch:0,canvasContextAttributes:{antialias:false}})}catch(e){console.warn(e);$('map').textContent='';map=null}
+const LITE=!map;if(LITE){map=LiteMap($('map'),geoFC,liteDraw);document.body.classList.add('lite')}
+else{map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://open-meteo.com/">Open-Meteo</a>'}),'bottom-right');
 map.on('error',e=>{console.warn('kartta',e.error&&e.error.message);if(e.sourceId==='ofm'&&map.getLayer('raja0')){map.setPaintProperty('raja0','line-opacity',.5);map.setLayerZoomRange('raja0',0,24)}});
 // lähdemerkinnät aluksi kiinni, avautuvat painikkeesta
-map.once('load',()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000);
+map.once('load',()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)}
+const marker=el=>{if(!LITE)return new maplibregl.Marker({element:el});const m={el,c:[0,0],setLngLat(c){m.c=c;return m},addTo(){map.mark(m,true);return m},remove(){map.mark(m,false);return m}};return m};
 const B=E.B,box=(b)=>[...merc(b.n,b.w),...merc(b.s,b.e)],CB=box(B),AN={w:-6,e:50,s:59,n:75.8,nx:46,ny:36},AB=box(AN);
 const c3=k=>COL[k].map(x=>x/255),zf=m=>clamp(1-(m.getZoom()-10.3)/3,.3,1);let ready=false,texH=-1,texG=0;
 const cloudL=glLayer('pilvet',FSC,CB,['A','Z','F','M'],m=>!R||texH<0||!(mode==='cloud'||mode==='sat'&&si>12)?null:{g:texG,al:zf(m),grey:mode==='sat'?1:0,hatch:extra&&mode==='cloud'?9*(devicePixelRatio||1):0,sz:[E.GW,E.GH],cC:c3('clear'),cN:c3('near'),cH:c3('high'),cM:c3('mid'),cL:c3('low')});
-const aurL=glLayer('revontulet',FSA,AB,['A','Z','F','I','J'],m=>mode!=='aur'||!amOK?null:{g:texG,gi:amG,veil:veil&&R&&texH>=0?1:0,al:zf(m),sz:[E.GW,E.GH],iz:[AN.nx,AN.ny],cb:CB});
+const aurL=glLayer('revontulet',FSA,AB,['A','Z','F','I','J','M'],m=>mode!=='aur'||!amOK?null:{g:texG,gi:amG,veil:veil&&R&&texH>=0?1:0,al:zf(m),sz:[E.GW,E.GH],iz:[AN.nx,AN.ny],cb:CB});
 function cloudTex(h){ // tuntien h0 ja h0+1 kentät näytönohjaimelle
  if(!R||!ready)return;const a=Math.min(Math.floor(h),47),g=h-a;texG=g;if(a!==texH){texH=a;const n=E.C*4,f=new Uint8Array(E.FW*E.FH*4),o=2*a*E.FW*E.FH;for(let i=0;i<E.FW*E.FH;i++){f[4*i]=clamp(Math.round(R.FL[o+2*i]*2+128),0,255);f[4*i+1]=clamp(Math.round(R.FL[o+2*i+1]*2+128),0,255)}
   for(const L of[cloudL,aurL]){L.set('A',E.GW,E.GH,R.G.subarray(a*n,(a+1)*n));L.set('Z',E.GW,E.GH,R.G.subarray((a+1)*n,(a+2)*n));L.set('F',E.FW,E.FH,f)}}}
@@ -834,16 +862,25 @@ function drawMask(){ // valitut maat; reuna häipyy rannikon yli, vesi piirtyy p
  const off=Object.keys(GEO).filter(k=>!on[k]);if(off.length){m.fillStyle='#000';for(const k of off){m.beginPath();for(const r of GEO[k]){for(let i=0;i<r.length;i+=2)m[i?'lineTo':'moveTo'](E.gx(r[i])*S,E.gy(r[i+1])*S);m.closePath()}m.fill('evenodd')}}
  const d=m.getImageData(0,0,w,h);const a=new Float32Array(w*h),t=new Float32Array(w*h),R0=3;for(let i=0;i<w*h;i++)a[i]=d.data[4*i];
  for(let p=0;p<2;p++){for(let y=0;y<h;y++){let s=0;for(let x=-R0;x<=R0;x++)s+=a[y*w+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[y*w+x]=s/(2*R0+1);s+=a[y*w+Math.min(x+R0+1,w-1)]-a[y*w+Math.max(x-R0,0)]}}for(let x=0;x<w;x++){let s=0;for(let y=-R0;y<=R0;y++)s+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/(2*R0+1);s+=t[Math.min(y+R0+1,h-1)*w+x]-t[Math.max(y-R0,0)*w+x]}}}
- const u=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++)u[4*i]=a[i];cloudL.set('M',w,h,u);map.triggerRepaint()}
+ const u=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++)u[4*i]=a[i];cloudL.set('M',w,h,u);aurL.set('M',w,h,u);map.triggerRepaint()}
 function square(n,fill,edge,w=2){const u=new Uint8Array(n*n*4),h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));for(let i=0;i<n*n;i++){const x=i%n,y=i/n|0,e=x<w||y<w||x>=n-w||y>=n-w;u.set([...h(e?edge:fill),255],4*i)}return{width:n,height:n,data:u}}
-map.on('style.load',()=>{
+const start=()=>{
  for(const[k,...a]of[['oma',24,'#e3f2a0','#10181d',3],['piste',12,'#ffffff','#10181d',2],['as0',22,'#3cc28f','#ffffff',4],['as1',22,'#c9ccc6','#ffffff',4],['as2',22,'#4d5a62','#ffffff',4]])if(!map.hasImage(k))map.addImage(k,square(...a),{pixelRatio:2});
- map.addLayer(cloudL,'vesi');map.addLayer(aurL,'polut');ready=true;texH=-1;regs();drawOwn();applyMode();paint();if(mode==='aur')aurMap()});
+ if(!LITE){map.addLayer(cloudL,'vesi');map.addLayer(aurL,'polut')}ready=true;texH=-1;regs();drawOwn();applyMode();paint();if(mode==='aur')aurMap()};if(!LITE)map.on('style.load',start);
 const main=new Set(['Rovaniemi','Oulu','Kiruna','Tromssa','Ivalo','Bodø','Uumaja']),big=new Set(['Kirkkoniemi','Alta','Luleå','Sodankylä','Kilpisjärvi','Kajaani','Kittilä','Kuusamo','Narvik','Hammerfest','Arvidsjaur','Mo i Rana']);
 function labels(){if(!ready)return;map.getSource('places').setData(FC(PLACES.filter(p=>on[p.r]).map(p=>pt(p.lon,p.lat,{n:p.n,z:main.has(p.n)?0:big.has(p.n)?4.3:5.6}))))}
 function drawStations(){if(!ready)return;const show=extra&&mode==='cloud'&&isNow(shown);map.getSource('stat').setData(FC(!show?[]:OBS.filter(s=>!s.r||on[s.r]).map(s=>{const v=s.o[0][1];return pt(s.lon,s.lat,{i:v<=.25?'as0':v<=.65?'as1':'as2',t:`${s.n}: havainto klo ${clock(s.o[0][0]*1000)}, ${s.met?'alapilveä':'pilveä'} ${Math.round(v*100)} %`})})))}
 const bounds=()=>{const b=new maplibregl.LngLatBounds;for(const k in on)if(on[k])for(const r of GEO[k])for(let i=0;i<r.length;i+=2)b.extend([r[i],r[i+1]]);return b};
 const fitAll=q=>map.fitBounds(bounds(),{padding:{top:8,left:6,right:innerWidth<900?20:52,bottom:innerWidth<900?44:20},...q});
+// pilvien ja revontulten piirto varakartalle samoin rajoin kuin näytönohjaimella
+function liteDraw(g,w,h,un,P){const Q=3,nw=Math.ceil(w/Q),nh=Math.ceil(h/Q),c=document.createElement('canvas');c.width=nw;c.height=nh;const x=c.getContext('2d'),im=x.createImageData(nw,nh),d=im.data,sat=mode==='sat';map.clearBase=sat&&si<=12;if(sat&&si<=12||!R&&mode!=='aur')return;
+ const hh=sat?satH:shown,lo=Array.from({length:nw},(_,i)=>un((i+.5)*Q,0).lng),la=Array.from({length:nh},(_,j)=>un(0,(j+.5)*Q).lat),A=amK===''?null:amK==='now'?[AM.now,AM.now]:[AM[amK],AM[amK+1]],y0=merc(AN.n,0)[1],y1=merc(AN.s,0)[1],mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),st=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)},RP=[[13,33,41],[18,77,74],[33,140,107],[82,204,133],[199,237,143],[252,245,199]];
+ let V=null;for(let pass=mode==='aur'&&veil&&R?0:1;pass<2;pass++){if(pass)d.fill(0);for(let j=0;j<nh;j++)for(let i=0;i<nw;i++){const o=(j*nw+i)*4,ins=la[j]>B.s&&la[j]<B.n&&lo[i]>B.w&&lo[i]<B.e,s=R&&ins&&(mode!=='aur'||!pass)?sample(la[j],lo[i],hh):null;let k,a;
+  if(mode==='aur'){if(!A||!A[0])continue;const u=(lo[i]-AN.w)/(AN.e-AN.w)*AN.nx-.5,v=(merc(la[j],0)[1]-y0)/(y1-y0)*AN.ny-.5;if(u<0||v<0||u>AN.nx-1||v>AN.ny-1)continue;const p=u|0,q=v|0,f=u-p,e=v-q,t=z=>{const m=(X,Y)=>z[4*(Math.min(Y,AN.ny-1)*AN.nx+Math.min(X,AN.nx-1))];return(m(p,q)*(1-f)+m(p+1,q)*f)*(1-e)+(m(p,q+1)*(1-f)+m(p+1,q+1)*f)*e},X=mix1(t(A[0]),t(A[1]),amG)/25,n=Math.min(X/2|0,4);k=mx(RP[n],RP[n+1],X/2-n);a=.25+.65*st(.3,3,X);if(s){const T=st(.08,.92,1-(1-s.l)*(1-s.m)*(1-.6*s.h));k=mx(k,[33,42,48],T*.92);a=mix1(a,.94,T)}}
+  else{if(!s)continue;if(sat){const y=s.l+s.m+s.h,v=y>.01?(s.h*.94+s.m*.8+s.l*.59)/y:.59,e=255*mix1(.24,v,s.T);k=[e,e,e+4];a=.93}else{const c0=COL[kind(s.T,s.l,s.m,s.h)];k=c0;a=(s.T<.4?.74-.24*st(.1,.38,s.T):.62+.27*s.T)*mix1(.55,1,st(.45,.8,s.a));if(extra&&s.a<.65&&(i+j)%4===0)k=[13,20,26]}}
+  d[o]=k[0];d[o+1]=k[1];d[o+2]=k[2];d[o+3]=a*255}
+ if(!pass){V=document.createElement('canvas');V.width=nw;V.height=nh;V.getContext('2d').putImageData(im,0,0)}}
+ x.putImageData(im,0,0);g.save();if(mode==='aur'){g.globalAlpha=.5}else{const p=new Path2D;for(const[k,q]of P)if(on[k])p.addPath(q);g.clip(p,'evenodd')}g.imageSmoothingQuality='high';g.drawImage(c,0,0,nw*Q,nh*Q);if(mode==='aur'){const p=new Path2D;for(const[k,q]of P)if(on[k])p.addPath(q);g.clip(p,'evenodd');g.globalAlpha=1;g.fillStyle=C.land;g.fillRect(0,0,w,h);if(V)g.drawImage(V,0,0,nw*Q,nh*Q);else g.drawImage(c,0,0,nw*Q,nh*Q)}g.restore()}
 function paint(){if(!ready)return;const h=mode==='sat'?satH:shown;if(R)cloudTex(h);if(mode==='aur')aurPick();map.triggerRepaint()}
 /* revontulikartta: indeksi hilassa, tunti kerrallaan taustalla */
 const ALL=[];{const y0=merc(AN.n,0)[1],y1=merc(AN.s,0)[1];for(let j=0;j<AN.ny;j++){const y=y0+(j+.5)/AN.ny*(y1-y0),la=(2*Math.atan(Math.exp(Math.PI*(1-2*y)))-Math.PI/2)/rad;for(let i=0;i<AN.nx;i++)ALL.push(la,AN.w+(i+.5)/AN.nx*(AN.e-AN.w))}}
@@ -896,7 +933,7 @@ function setFull(v){document.body.classList.toggle('full',v);$('full').setAttrib
 $('full').onclick=()=>setFull(!document.body.classList.contains('full'));$('zin').onclick=()=>map.zoomIn();$('zout').onclick=()=>map.zoomOut();
 // oma sijainti haetaan vain painalluksesta
 const locate=()=>new Promise((k,e)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>k(p.coords),e,{enableHighAccuracy:true,timeout:15000,maximumAge:6e4}):e(Error('ei tukea')));
-async function useGps(go){try{const c=await locate();GPS={n:'Oma sijainti',lat:c.latitude,lon:c.longitude,gps:true,r:regionOf(c.latitude,c.longitude)};if(!gps)gps=new maplibregl.Marker({element:mk('gps')});gps.setLngLat([GPS.lon,GPS.lat]).addTo(map);$('loc').classList.add('on');if(go)map.easeTo({center:[GPS.lon,GPS.lat],zoom:Math.max(map.getZoom(),8)});return GPS}
+async function useGps(go){try{const c=await locate();GPS={n:'Oma sijainti',lat:c.latitude,lon:c.longitude,gps:true,r:regionOf(c.latitude,c.longitude)};if(!gps)gps=marker(mk('gps'));gps.setLngLat([GPS.lon,GPS.lat]).addTo(map);$('loc').classList.add('on');if(go)map.easeTo({center:[GPS.lon,GPS.lat],zoom:Math.max(map.getZoom(),8)});return GPS}
  catch(e){hint(e.code===1?'Sijainnin käyttö on estetty. Salli se selaimen asetuksista.':'Sijaintia ei saatu.');return null}}
 $('loc').onclick=()=>useGps(true);
 /* omat katselupaikat: tallessa vain tässä laitteessa */
@@ -989,8 +1026,8 @@ function list(){
  P.textContent=good?`Lähdet ${day} klo ${clock(DEP)} ja olet perillä noin klo ${clock(top.arr)}. Taivaasta on vapaana ${pct(top.v)}${top.a==null?'.':`, revontuli-indeksi on ${fi(top.a)}/10.`}`:`Lähtö ${day} klo ${clock(DEP)}: taivas on perillä pilvinen tai liian valoisa.`;
  if(alt&&alt.x.v>=.35&&(!top||alt.x.rank>top.rank+.08)){const b=document.createElement('button');b.textContent=`Parempi lähtöaika: klo ${clock(alt.d)}, ${alt.x.p.n} ${pct(alt.x.v)}`;b.onclick=()=>{setDep(alt.d);list();savePrefs()};P.append(' ',b)}
  $('list').innerHTML=l.map((x,i)=>{const k=kind(x.s.T,x.s.l,x.s.m,x.s.h);return`<li><button data-i="${i}"><b>${esc(x.p.gen?x.p.near:x.p.n)}</b><em>${pct(x.v)}</em><span>perillä ${clock(x.arr)}, ${NAMES[k]}${x.s.a<.65?', epävarma':''}</span><span>${x.w.h?`${x.w.ok?'':'noin '}${dur(x.w.h)}, ${Math.round(x.w.km)} km`:'lähtöpaikka'}</span><u>${x.q.map(z=>`<i style="background:${rgb(kind(z.s.T,z.s.l,z.s.m,z.s.h))};opacity:${.35+.65*z.dark}"></i>`).join('')}</u></button></li>`}).join('');
- for(const e of $('list').querySelectorAll('button'))e.onclick=()=>{const x=l[e.dataset.i];stop();setT(x.h);pick(x.p);map.easeTo({center:[x.p.lon,x.p.lat],zoom:Math.max(map.getZoom(),x.p.own?9:7),duration:still()?0:700})};
- $('note').textContent=!l.length?'Tällä ajoajalla ei ole paikkoja valituilla alueilla. Pidennä ajoaikaa.':`Prosentti on vapaan taivaan osuus. Väripalkki näyttää taivaan kahden tunnin ajalta perilletulosta.${own?' Ajoajat ovat arvioita lähimmän paikkakunnan kautta.':''}`;hero()}
+ for(const e of $('list').querySelectorAll('button'))e.onclick=()=>{const x=l[e.dataset.i];stop();setT(x.h);back=true;pick(x.p);map.easeTo({center:[x.p.lon,x.p.lat],zoom:Math.max(map.getZoom(),x.p.own?9:7),duration:still()?0:700})};
+ $('note').textContent=!l.length?'Tällä ajoajalla ei ole paikkoja valituilla alueilla. Pidennä ajoaikaa.':`Prosentti on vapaan taivaan osuus, ja väripalkki näyttää taivaan kahden tunnin ajalta perilletulosta. Aikajanan vihreä käyrä kertoo, milloin mahdollisuudet ovat parhaat valitulla ajoajalla.${own?' Ajoajat ovat arvioita lähimmän paikkakunnan kautta.':''}`;hero()}
 const skyQ=(p,h,ms)=>{const a=aur(p,h);return{lat:p.lat,lon:p.lon,at:(la,lo)=>sample(Math.min(la,71.3),lo,h),sun:Aurora.sun(ms,p.lat,p.lon),index:a?a.index:0,elev:a?a.elev:10,seed:Math.round(p.lat*50+p.lon*70),t:h}};
 function hero(){const f=$('heroF');if(!R||!TOP||$('home').hidden||document.querySelector('[data-view=places]').hidden){f.hidden=!TOP;return}f.hidden=false;const x=TOP,h=x.h,ms=msAt(h);Taivas.draw($('hero'),skyQ(x.p,h,ms));$('hero').setAttribute('aria-label','Piirros taivaasta pohjoiseen');$('heroC').textContent=`Arvio näkymästä pohjoiseen perille tullessasi klo ${clock(x.arr)}`}
 /* ---------- revontulinäkymä ---------- */
@@ -1028,8 +1065,8 @@ function drawStrip(re){
  if(CHN){g.beginPath();g.moveTo(x(0),y0);for(let i=0;i<97;i++)g.lineTo(x(i/2),y0-CHN[i]*(y0-5));g.lineTo(x(48),y0);g.closePath();const q=g.createLinearGradient(0,0,0,y0);q.addColorStop(0,'#e3f2a0');q.addColorStop(.45,'#3cc28f');q.addColorStop(1,'#1f6d59');g.fillStyle=q;g.fill()}
  g.font='13px "Alegreya Sans",Optima,sans-serif';g.textAlign='center';for(let i=0;i<HOURS;i++){const t=clock(msAt(i)).slice(0,2);if(+t%6||i<2||i>46)continue;g.fillStyle=t==='00'?'#eef0ea':'#a9b6bb';g.fillText(t==='00'?fW.format(msAt(i)):t,x(i),59);g.fillRect(x(i)-.5,y0,1,3)}}
 /* ---------- valittu paikka ---------- */
-function pick(p,quiet){if(!quiet&&document.body.classList.contains('full'))setFull(false);sel=p;p.sc=null;if(pin)pin.remove();$('home').hidden=true;pin=new maplibregl.Marker({element:mk('pin')}).setLngLat([p.lon,p.lat]).addTo(map);spot();if(!quiet)document.querySelector('main').scrollTop=0;extras(p)}
-const close=()=>{sel=null;pin?.remove();pin=null;$('home').hidden=false;$('spot').hidden=true;hero();drawAur()};
+function pick(p,quiet){if(!quiet&&document.body.classList.contains('full'))setFull(false);sel=p;p.sc=null;if(pin)pin.remove();$('home').hidden=true;pin=marker(mk('pin')).setLngLat([p.lon,p.lat]).addTo(map);spot();if(!quiet)document.querySelector('main').scrollTop=0;extras(p)}
+let back=false;const close=()=>{if(back){back=false;fitAll({duration:still()?0:600})}sel=null;pin?.remove();pin=null;$('home').hidden=false;$('spot').hidden=true;hero();drawAur()};
 const WX=new Map;let CAMS=null;
 async function extras(p){const key=p.lat.toFixed(2)+','+p.lon.toFixed(2),t0=hourNow();
  if(!WX.has(key)||WX.get(key).t0!==t0){WX.set(key,{t0,v:null});get(`https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::edited::weather::scandinavia::point::simple&latlon=${key}&parameters=Temperature,WindSpeedMS&timestep=60&starttime=${iso(t0)}&endtime=${iso(t0+48*3600)}`,'text').then(x=>{const v={},re=/<BsWfs:Time>([^<]+)<[\s\S]*?ParameterName>(\w+)<[\s\S]*?ParameterValue>([^<]+)</g;let q;while(q=re.exec(x)){const h=Math.round(Date.parse(q[1])/36e5),n=parseFloat(q[3]);if(isFinite(n))(v[h]=v[h]||{})[q[2]]=n}if(Object.keys(v).length){WX.set(key,{t0,v});if(sel===p)wxLine(p)}}).catch(e=>console.warn(e))}
@@ -1064,7 +1101,7 @@ let uiT=0;
 function ui(light){if(!R)return;const h=half(cur),ms=msAt(h);if(mode!=='sat')$('when').innerHTML=`<span>${isNow(h)?'Nyt, ':''}${fD.format(ms)} klo ${clock(ms)}</span>`;
  clearTimeout(uiT);const slow=()=>{if(mode==='aur')legend();drawAur();if(sel)spot()};if(light){if(sel)spot(true);return}if(sel)spot(true);uiT=setTimeout(slow,sel||mode==='aur'?90:0);if(!light)drawVer()}
 /* ---------- käynnistys ---------- */
-for(const b of $('regions').children)b.setAttribute('aria-pressed',on[b.dataset.r]);legend();drawOwn();if(location.hash.length===23)unlock(location.hash,true);load();if(on.fi+on.se+on.no<3)fitAll({duration:0});
+for(const b of $('regions').children)b.setAttribute('aria-pressed',on[b.dataset.r]);legend();if(LITE){start();fitAll()}drawOwn();if(location.hash.length===23)unlock(location.hash,true);load();if(on.fi+on.se+on.no<3)fitAll({duration:0});
 new ResizeObserver(()=>{map.resize();if(R){drawStrip();if(sel)spot();else hero();drawAur()}}).observe($('mapbox'));
 document.fonts?.ready.then(()=>{if(R){drawStrip();if(sel)spot()}});
 let lastNow=0;const again=()=>{if(mode==='sat'&&!playing&&document.visibilityState==='visible')loadSat();if(D&&!playing){const n=nowH();if(n!==lastNow){const f=half(cur)===lastNow;lastNow=n;if(f&&n<=1)setT(n);else ui()}}if(document.visibilityState!=='visible'||playing||!D)return;if(D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>3e5)loadAurora()};
