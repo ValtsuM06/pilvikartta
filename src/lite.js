@@ -1,7 +1,7 @@
 /* Varakartta laitteille, joissa ei ole WebGL-tukea: piirtää alueet, pilvet ja nimet tavalliselle canvakselle */
 function LiteMap(el,geo,draw){
- const cv=document.createElement('canvas'),H={},D={places:[],own:[],stat:[]},M=new Set;cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';el.append(cv);let x=.553,y=.24,z=3.4,raf=0;
- const sc=()=>512*2**z,W=()=>el.clientWidth,Hh=()=>el.clientHeight,fire=(t,e)=>(H[t]||[]).forEach(f=>f(e)),lim=()=>{x=Math.min(.63,Math.max(.49,x));y=Math.min(.31,Math.max(.17,y));z=Math.min(12,Math.max(2.6,z))};
+ const cv=document.createElement('canvas'),H={},D={places:[],own:[],stat:[]},M=new Set;cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';el.append(cv);let x=.55,y=.262,z=3,raf=0;
+ const sc=()=>512*2**z,W=()=>el.clientWidth,Hh=()=>el.clientHeight,fire=(t,e)=>(H[t]||[]).forEach(f=>f(e)),lim=()=>{x=Math.min(.63,Math.max(.47,x));y=Math.min(.34,Math.max(.17,y));z=Math.min(12,Math.max(1.8,z))};
  const project=c=>{const[a,b]=Array.isArray(c)?c:[c.lng,c.lat],m=merc(b,a),q={x:(m[0]-x)*sc()+W()/2,y:(m[1]-y)*sc()+Hh()/2};q.dist=p=>Math.hypot(p.x-q.x,p.y-q.y);return q};
  const un=(X,Y)=>{const a=(X-W()/2)/sc()+x,b=(Y-Hh()/2)/sc()+y;return{lng:a*360-180,lat:(2*Math.atan(Math.exp(Math.PI*(1-2*b)))-Math.PI/2)*180/Math.PI}};
  const paths=()=>geo.features.map(f=>{const p=new Path2D;for(const g of f.geometry.coordinates)for(const r of g){r.forEach((c,i)=>{const q=project(c);i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y)});p.closePath()}return[f.properties.k,p]});
@@ -16,7 +16,7 @@ function LiteMap(el,geo,draw){
  cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(P.size===1){if(Math.hypot(n[0]-o[0],n[1]-o[1])<3&&!mv)return;mv=true;x-=(n[0]-o[0])/sc();y-=(n[1]-o[1])/sc();P.set(e.pointerId,n);moved()}else{P.set(e.pointerId,n);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)z+=Math.log2(d/pd);pd=d;mv=true;moved()}});
  const up=e=>{if(!P.delete(e.pointerId))return;if(!mv&&e.type==='pointerup')fire('click',{point:{x:e.offsetX,y:e.offsetY},lngLat:un(e.offsetX,e.offsetY)});else if(!P.size)fire('moveend')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{e.preventDefault();const a=un(e.offsetX,e.offsetY);z-=e.deltaY/400;lim();const q=project([a.lng,a.lat]);x+=(q.x-e.offsetX)/sc();y+=(q.y-e.offsetY)/sc();moved();clearTimeout(H.t);H.t=setTimeout(()=>fire('moveend'),300)},{passive:false});
- const A={lite:true,clearBase:false,on(t,f){(H[t]=H[t]||[]).push(f)},once(){},getLayer:()=>null,setPaintProperty(){},setLayoutProperty(){},setLayerZoomRange(){},hasImage:()=>true,addLayer(){},getSource:k=>({setData(d){D[k]=d.features;re()}}),triggerRepaint:re,project,getZoom:()=>z,
+ const A={lite:true,clearBase:false,on(t,f){(H[t]=H[t]||[]).push(f)},once(){},getLayer:()=>null,setPaintProperty(){},setLayoutProperty(){},setLayerZoomRange(){},hasImage:()=>true,addLayer(){},getSource:k=>({setData(d){D[k]=d.features;re()}}),triggerRepaint:re,project,getZoom:()=>z,getCenter:()=>un(W()/2,Hh()/2),
   getBounds(){const a=un(0,Hh()),b=un(W(),0);return new maplibregl.LngLatBounds([a.lng,a.lat],[b.lng,b.lat])},queryRenderedFeatures:()=>[],getCanvas:()=>cv,resize:re,
   fitBounds(b,o){const p=o.padding,a=merc(b.getNorth(),b.getWest()),c=merc(b.getSouth(),b.getEast()),w=W()-p.left-p.right,h=Hh()-p.top-p.bottom;z=Math.log2(Math.min(w/(c[0]-a[0]),h/(c[1]-a[1]))/512);x=(a[0]+c[0])/2+(p.right-p.left)/2/sc();y=(a[1]+c[1])/2+(p.bottom-p.top)/2/sc();moved()},
   easeTo(o){if(o.zoom!=null)z=o.zoom;const m=merc(o.center[1],o.center[0]);x=m[0];y=m[1];moved();fire('moveend')},zoomIn(){z+=.7;moved();fire('moveend')},zoomOut(){z-=.7;moved();fire('moveend')},

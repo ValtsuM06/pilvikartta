@@ -1,17 +1,19 @@
 /* Laskentamoottori: sama koodi pääsäikeessä (näytteet) ja taustasäikeessä (haku ja yhdistäminen) */
 function Engine(Del){
- const rad=Math.PI/180,my=a=>Math.log(Math.tan(Math.PI/4+a*rad/2)),B={w:9.6,e:31.8,s:63.3,n:71.4},GW=240,Y0=my(B.n),SC=GW/((B.e-B.w)*rad),GH=Math.round((Y0-my(B.s))*SC),C=GW*GH;
- const gx=o=>(o-B.w)*rad*SC,gy=a=>(Y0-my(a))*SC,NA=255,FW=16,FH=16,clamp=(x,a,b)=>x<a?a:x>b?b:x;
+ const rad=Math.PI/180,my=a=>Math.log(Math.tan(Math.PI/4+a*rad/2)),B={w:4,e:31.9,s:54.9,n:71.4},GW=302,Y0=my(B.n),SC=GW/((B.e-B.w)*rad),GH=Math.round((Y0-my(B.s))*SC),C=GW*GH;
+ const gx=o=>(o-B.w)*rad*SC,gy=a=>(Y0-my(a))*SC,NA=255,FW=20,FH=27,clamp=(x,a,b)=>x<a?a:x>b?b:x;
  const latOf=y=>(2*Math.atan(Math.exp(Y0-y/SC))-Math.PI/2)/rad,lonOf=x=>B.w+x/SC/rad;
  // kolmioverkko ja jokaisen ruudun kolme lähdepistettä painoineen
- function mesh(ll){
+ function mesh(ll,bare){ // bare: pelkkä kolmioverkko pisteiden hakua varten
   const n=ll.length/2,x=new Float64Array(n),y=new Float64Array(n);for(let i=0;i<n;i++){x[i]=gx(ll[2*i+1]);y[i]=gy(ll[2*i])}
-  const T=Del.from(Array.from({length:n},(_,i)=>[x[i],y[i]])).triangles,I=new Uint16Array(3*C),K=new Float32Array(3*C),ok=new Uint8Array(C);
+  const T=Del.from(Array.from({length:n},(_,i)=>[x[i],y[i]])).triangles;if(bare)return{n,x,y,T};const I=new Uint16Array(3*C),K=new Float32Array(3*C),ok=new Uint8Array(C);
   for(let k=0;k<T.length;k+=3){const a=T[k],b=T[k+1],c=T[k+2],d=(y[b]-y[c])*(x[a]-x[c])+(x[c]-x[b])*(y[a]-y[c]);if(!d)continue;
    const x0=Math.max(0,Math.floor(Math.min(x[a],x[b],x[c])-.5)),x1=Math.min(GW-1,Math.ceil(Math.max(x[a],x[b],x[c]))),y0=Math.max(0,Math.floor(Math.min(y[a],y[b],y[c])-.5)),y1=Math.min(GH-1,Math.ceil(Math.max(y[a],y[b],y[c])));
    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const u=((y[b]-y[c])*(i+.5-x[c])+(x[c]-x[b])*(j+.5-y[c]))/d,v=((y[c]-y[a])*(i+.5-x[c])+(x[a]-x[c])*(j+.5-y[c]))/d;
     if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6){const q=(j*GW+i),z=3*q;ok[q]=1;I[z]=a;I[z+1]=b;I[z+2]=c;K[z]=u;K[z+1]=v;K[z+2]=1-u-v}}}
-  for(let q=0;q<C;q++)if(!ok[q]){const i=q%GW+.5,j=(q/GW|0)+.5;let b=0,bd=1e9;for(let k=0;k<n;k++){const e=(x[k]-i)**2+(y[k]-j)**2;if(e<bd){bd=e;b=k}}I[3*q]=I[3*q+1]=I[3*q+2]=b;K[3*q]=1}
+  // verkon ulkopuolelle jäävä meri saa lähimmän reunaruudun arvot
+  const Q=new Int32Array(C);let a=0,b=0;for(let q=0;q<C;q++)if(ok[q])Q[b++]=q;
+  while(a<b){const q=Q[a++],i=q%GW,go=p=>{if(ok[p])return;ok[p]=1;for(let k=0;k<3;k++){I[3*p+k]=I[3*q+k];K[3*p+k]=K[3*q+k]}Q[b++]=p};if(i)go(q-1);if(i<GW-1)go(q+1);if(q>=GW)go(q-GW);if(q<C-GW)go(q+GW)}
   return{n,x,y,T,I,K}}
  function locate(M,lat,lon){const X=gx(lon),Y=gy(lat),{x,y,T}=M;let b=0,bd=1e9;for(let i=0;i<M.n;i++){const e=(x[i]-X)**2+(y[i]-Y)**2;if(e<bd){bd=e;b=i}}if(bd<.0025)return[[b,1]];
   for(let k=0;k<T.length;k+=3){const a=T[k],q=T[k+1],c=T[k+2],d=(y[q]-y[c])*(x[a]-x[c])+(x[c]-x[q])*(y[a]-y[c]);if(!d)continue;const u=((y[q]-y[c])*(X-x[c])+(x[c]-x[q])*(Y-y[c]))/d,v=((y[c]-y[a])*(X-x[c])+(x[a]-x[c])*(Y-y[c]))/d;if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6)return[[a,u],[q,v],[c,1-u-v]]}
@@ -19,8 +21,8 @@ function Engine(Del){
  // sovittaa kerrokset kokonaispilvisyyteen niin, että satunnaispeitto täsmää
  function fit(l,m,h,T,o){T=clamp(T,0,1);const t=Math.min(T,.995),c=1-(1-l)*(1-m)*(1-h);
   if(t<.005)o[0]=o[1]=o[2]=0;else if(c<.02){o[0]=t;o[1]=o[2]=0}
-  else{const k=Math.log(1-t)/Math.log(1-Math.min(c,.995)),g=x=>x<=0?0:1-Math.pow(1-Math.min(x,.995),k);o[0]=g(l);o[1]=g(m);o[2]=g(h)}return o}
- const tmp=new Float32Array(C);
+  else if(Math.abs(t-c)<.003){o[0]=l;o[1]=m;o[2]=h}else{const k=Math.log(1-t)/Math.log(1-Math.min(c,.995));o[0]=l<=0?0:1-Math.exp(k*LN[l*8192+.5|0]);o[1]=m<=0?0:1-Math.exp(k*LN[m*8192+.5|0]);o[2]=h<=0?0:1-Math.exp(k*LN[h*8192+.5|0])}return o}
+ const LN=Float64Array.from({length:8194},(_,i)=>Math.log(1-Math.min(i/8192,.995))),tmp=new Float32Array(C);
  function blur(a,r){ // kaksi laatikkokeskiarvoa, r ruutua
   for(let p=0;p<2;p++){
    for(let y=0;y<GH;y++){let s=0,n=0,z=y*GW;for(let x=0;x<Math.min(r,GW);x++){s+=a[z+x];n++}for(let x=0;x<GW;x++){if(x+r<GW){s+=a[z+x+r];n++}if(x-r-1>=0){s-=a[z+x-r-1];n--}tmp[z+x]=s/n}}
@@ -35,19 +37,21 @@ function Engine(Del){
    if(M&&q.meps){has=true;const I=M.I,K=M.K;for(let v=0;v<4;v++){const a=q.meps.subarray((h*4+v)*nM,(h*4+v+1)*nM),f=F[v];for(let i=0,z=0;i<C;i++,z+=3){const A=a[I[z]],Bb=a[I[z+1]],D=a[I[z+2]],u=K[z],w=K[z+1],k=K[z+2];if(A!==NA&&Bb!==NA&&D!==NA)f[i]=(A*u+Bb*w+D*k)*.01;else{let s=0,n=0;if(A!==NA){s+=A*u;n+=u}if(Bb!==NA){s+=Bb*w;n+=w}if(D!==NA){s+=D*k;n+=k}if(n>.2)f[i]=s/n*.01;else{f[i]=-1;full=false}}}}
     // yksittäisen pilven paikka on sitä epävarmempi, mitä pidemmälle katsotaan
     const r=h<3?0:h<9?1:h<18?2:h<30?3:4;if(r&&full)for(const f of F)blur(f,r)}
-   const S=q.S.subarray(h*8*nP,(h+1)*8*nP),I=P.I,K=P.K,cf=Math.exp(-Math.abs(h+q.lead)/7),sh=.16*(1-Math.exp(-h/20)),z0=h*C*4;
-   for(let i=0,z=0;i<C;i++,z+=3){const a=I[z],b=I[z+1],c=I[z+2],u=K[z],v=K[z+1],w=K[z+2],g=k=>S[k*nP+a]*u+S[k*nP+b]*v+S[k*nP+c]*w;
-    let w0=g(6),wT=g(4),wL=g(5),mt=has?F[0][i]:-1;if(mt<0)w0=0;const n=wT+w0,nl=wL+w0;if(n<=0){ // ei tietoa: enintään pari tuntia edellisen varassa, sitten merkitään puuttuvaksi (varmuus 0)
-     if(h){const e=z0+4*i,p=e-C*4,c=G[p+3]*.75;if(c>70){G[e]=G[p];G[e+1]=G[p+1];G[e+2]=G[p+2];G[e+3]=c}}continue}
-    const T=(g(0)+(w0?w0*mt:0))/n,l=nl>0?(g(1)+(w0?w0*F[1][i]:0))/nl:0,m=nl>0?(g(2)+(w0?w0*F[2][i]:0))/nl:0,hh=nl>0?(g(3)+(w0?w0*F[3][i]:0))/nl:0;
+   const S=q.S,s0=h*8*nP,I=P.I,K=P.K,cf=Math.exp(-Math.abs(h+q.lead)/7),sh=.16*(1-Math.exp(-h/20)),z0=h*C*4,[F0,F1,F2,F3]=F;
+   for(let i=0,z=0;i<C;i++,z+=3){const a=s0+I[z],b=s0+I[z+1],c=s0+I[z+2],u=K[z],v=K[z+1],w=K[z+2],mt=has?F0[i]:-1,e=z0+4*i;
+    const p4=4*nP,p5=5*nP,p6=6*nP,p7=7*nP,w0=mt<0?0:S[a+p6]*u+S[b+p6]*v+S[c+p6]*w,n=S[a+p4]*u+S[b+p4]*v+S[c+p4]*w+w0,nl=S[a+p5]*u+S[b+p5]*v+S[c+p5]*w+w0;if(n<=0){ // ei tietoa: enintään pari tuntia edellisen varassa, sitten merkitään puuttuvaksi (varmuus 0)
+     if(h){const p=e-C*4,c=G[p+3]*.75;if(c>70){G[e]=G[p];G[e+1]=G[p+1];G[e+2]=G[p+2];G[e+3]=c}}continue}
+    const T=(S[a]*u+S[b]*v+S[c]*w+w0*mt)/n;let l=0,m=0,hh=0;if(nl>0){const p2=2*nP,p3=3*nP;l=S[a+nP]*u+S[b+nP]*v+S[c+nP]*w;m=S[a+p2]*u+S[b+p2]*v+S[c+p2]*w;hh=S[a+p3]*u+S[b+p3]*v+S[c+p3]*w;if(w0){l+=w0*F1[i];m+=w0*F2[i];hh+=w0*F3[i]}l/=nl;m/=nl;hh/=nl}
     // pitkälle katsottaessa vedetään hieman kohti talven keskimääräistä pilvisyyttä, koska ääripäät toteutuvat harvemmin kuin mallit lupaavat
-    const Tc=clamp(T+cg[i]*cf,0,1);fit(l,m,hh,Tc+(.62-Tc)*sh,o);const e=z0+4*i;G[e]=o[0]*255+.5;G[e+1]=o[1]*255+.5;G[e+2]=o[2]*255+.5;G[e+3]=Math.max(g(7)*255+.5,72)}}
-  return{G,FL:flow(G,NF)}}
+    const Tc=clamp(T+cg[i]*cf,0,1);fit(l,m,hh,Tc+(.62-Tc)*sh,o);G[e]=o[0]*255+.5;G[e+1]=o[1]*255+.5;G[e+2]=o[2]*255+.5;G[e+3]=Math.max((S[a+p7]*u+S[b+p7]*v+S[c+p7]*w)*255+.5,72)}}
+  return{G,FL:flow(G,NF,M||P)}}
  // pilvien liike tunnista toiseen: verrataan peräkkäisiä kenttiä lohkoittain
- function flow(G,NF){
+ function flow(G,NF,M){
+  // pelkän meren lohkoista ei etsitä liikettä, ne saavat naapuriensa arvon
+  const LB=new Uint8Array(FW*FH);for(let i=0;i<M.n;i++){const a=clamp(M.x[i]/GW*FW|0,0,FW-1),b=clamp(M.y[i]/GH*FH|0,0,FH-1);LB[b*FW+a]=1}
   const w=GW>>1,hh=GH>>1,T=[],R=8,SR=10,FL=new Float32Array((NF)*FW*FH*2),rel=new Float32Array(NF*FW*FH);
   for(let h=0;h<NF;h++){const t=new Uint8Array(w*hh);for(let y=0;y<hh;y++)for(let x=0;x<w;x++){const e=(h*C+2*y*GW+2*x)*4;t[y*w+x]=255-(255-G[e])*(255-G[e+1])/255*(255-G[e+2])/255}T.push(t)}
-  for(let h=0;h<NF-1;h++){const A=T[h],Z=T[h+1];for(let by=0;by<FH;by++)for(let bx=0;bx<FW;bx++){
+  for(let h=0;h<NF-1;h++){const A=T[h],Z=T[h+1];for(let by=0;by<FH;by++)for(let bx=0;bx<FW;bx++){if(!LB[by*FW+bx])continue;
    const cx=Math.round((bx+.5)/FW*w),cy=Math.round((by+.5)/FH*hh);let s=0,s2=0,n=0;for(let y=-R;y<=R;y+=2)for(let x=-R;x<=R;x+=2){const X=cx+x,Y=cy+y;if(X<0||Y<0||X>=w||Y>=hh)continue;const v=A[Y*w+X];s+=v;s2+=v*v;n++}
    const sd=Math.sqrt(Math.max(s2/n-(s/n)**2,0));if(sd<18)continue;
    const cost=(dx,dy)=>{let e=0,k=0;for(let y=-R;y<=R;y+=2)for(let x=-R;x<=R;x+=2){const X=cx+x,Y=cy+y,U=X+dx,V=Y+dy;if(X<0||Y<0||X>=w||Y>=hh||U<0||V<0||U>=w||V>=hh)continue;e+=Math.abs(A[Y*w+X]-Z[V*w+U]);k++}return k>n*.6?e/k+.35*Math.hypot(dx,dy):1e9};

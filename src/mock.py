@@ -45,7 +45,7 @@ class Mock:
                 for k,v in(('Temperature',-12.4+i*.1),('WindSpeedMS',4.2)):e+=f'<BsWfs:BsWfsElement><BsWfs:Time>{iso(s.now+i*3600)}</BsWfs:Time><BsWfs:ParameterName>{k}</BsWfs:ParameterName><BsWfs:ParameterValue>{v}</BsWfs:ParameterValue></BsWfs:BsWfsElement>'
             return r.fulfill(body=e,content_type='text/xml',headers=A)
         if s.o.get('noobs'):return r.fulfill(status=500,body='',headers=A)
-        for a,o in[(65.79,24.58),(65.977,26.368),(66.53,24.65),(66.498,25.709),(66.579,26.011),(67.367,26.629),(66.817,28.688),(68.6,27.4),(69.05,20.8),(68.4,23.6),(67.7,24.9),(65.01,25.47),(64.28,27.67)]:
+        for a,o in[(65.79,24.58),(65.977,26.368),(66.53,24.65),(66.498,25.709),(66.579,26.011),(67.367,26.629),(66.817,28.688),(68.6,27.4),(69.05,20.8),(68.4,23.6),(67.7,24.9),(65.01,25.47),(64.28,27.67),(60.32,24.96),(61.41,23.6),(62.4,25.67),(60.1,19.9)]:
             for t in range(s.now-12*3600,s.now+1,3600):e+=f'<wfs:member><BsWfs:BsWfsElement><BsWfs:Location><gml:Point><gml:pos>{a} {o} </gml:pos></gml:Point></BsWfs:Location><BsWfs:Time>{iso(t)}</BsWfs:Time><BsWfs:ParameterName>n_man</BsWfs:ParameterName><BsWfs:ParameterValue>{"NaN" if a==68.6 and t==s.now else round(float(field(a,o,t)[0])/12.5)}</BsWfs:ParameterValue></BsWfs:BsWfsElement></wfs:member>'
         r.fulfill(body=f'<wfs:FeatureCollection xmlns:wfs="w" xmlns:gml="g" xmlns:BsWfs="b">{e}</wfs:FeatureCollection>',content_type='text/xml',headers=A)
     def om(s,r):
@@ -62,10 +62,10 @@ class Mock:
         r.fulfill(json=out if len(out)>1 else out[0],headers=A)
     def smhi(s,r):
         if s.o.get('noobs'):return r.abort()
-        r.fulfill(json={'station':[{'name':n,'latitude':a,'longitude':o,'value':[{'date':s.now*1000,'value':str(round(float(field(a,o,s.now)[0])))}] if n!='Boden' else []} for n,a,o in[('Abisko Aut',68.35,18.82),('Pajala A',67.2,23.39),('Boden',65.8,21.6),('Arjeplog A',66.05,17.84),('Nattavaara A',66.75,20.92),('Malung A',60.6,13.7)]]},headers=A)
+        r.fulfill(json={'station':[{'name':n,'latitude':a,'longitude':o,'value':[{'date':s.now*1000,'value':str(round(float(field(a,o,s.now)[0])))}] if n!='Boden' else []} for n,a,o in[('Abisko Aut',68.35,18.82),('Pajala A',67.2,23.39),('Boden',65.8,21.6),('Arjeplog A',66.05,17.84),('Nattavaara A',66.75,20.92),('Malung A',60.6,13.7),('Malmö A',55.57,13.07),('Visby Flygplats',57.66,18.34),('Göteborg A',57.72,11.99)]]},headers=A)
     def met(s,r):
         if s.o.get('noobs'):return r.abort()
-        ic=U.parse_qs(U.urlparse(r.request.url).query)['icao'][0].split(',');P={'ENTC':(69.683,18.919),'ENAT':(69.976,23.372),'ENBO':(67.269,14.365),'ENKR':(69.726,29.891),'ENRA':(66.364,14.301)};b=''
+        ic=U.parse_qs(U.urlparse(r.request.url).query)['icao'][0].split(',');P={'ENTC':(69.683,18.919),'ENAT':(69.976,23.372),'ENBO':(67.269,14.365),'ENKR':(69.726,29.891),'ENRA':(66.364,14.301),'ENGM':(60.194,11.1),'ENBR':(60.293,5.218),'ENZV':(58.877,5.638)};b=''
         for i in ic:
             if i in P:
                 for t in range(s.now-12*3600-600,int(s.T)+1,1800):

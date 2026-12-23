@@ -1,6 +1,6 @@
 # Pilvikartta
 
-Pilviennuste ja revontulipaikat Pohjois-Suomeen, Pohjois-Ruotsiin ja Pohjois-Norjaan (leveyspiiristä 63,5 pohjoiseen). Sovellus toimii kokonaan selaimessa osoitteessa https://valtsum06.github.io/pilvikartta/.
+Pilviennuste ja revontulipaikat koko Suomeen, Ruotsiin ja Norjaan. Tarkan mallin pisteväli on pohjoisessa noin 16 km ja leveyspiirin 63,4 eteläpuolella noin 21 km, ja se tihenee lähennettäessä. Sovellus toimii kokonaan selaimessa osoitteessa https://valtsum06.github.io/pilvikartta/.
 
 ## Tiedostot
 
@@ -13,7 +13,7 @@ Pilviennuste ja revontulipaikat Pohjois-Suomeen, Pohjois-Ruotsiin ja Pohjois-Nor
 
 Lähdekoodi `src`-kansiossa: `app.1.js` (tietojen haku), `app.2.js` (mallien yhdistäminen ja kartta), `app.3.js` (käyttöliittymä), `engine.js` (laskenta taustasäikeessä), `aurora.js` (revontulimalli, kuu ja aurinko), `taivas.js` (piirros taivaasta), `kartta.js` (kartan tyyli ja WebGL-kerrokset), `lite.js` (varakartta ilman WebGL-tukea).
 
-Rakennus: `cd src && npm install && python3 build.py`. Valmis sivu syntyy kansioon `src/out`. Mallipisteet lasketaan skriptillä `points.py`. Testi `testi.py` ajaa sovelluksen keinotekoisella datalla.
+Rakennus: `cd src && npm install && python3 build.py`. Valmis sivu syntyy kansioon `src/out`. Maiden rajat tehdään skriptillä `mkgeo.py` (Natural Earth, public domain) ja mallipisteet skriptillä `points.py`. Testi `testi.py` ajaa sovelluksen keinotekoisella datalla.
 
 ## Tiedot ja lisenssit
 

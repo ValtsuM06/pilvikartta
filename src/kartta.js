@@ -1,6 +1,6 @@
 /* Kartan tyyli ja WebGL-kerrokset */
 const C={bg:'#0c1317',land:'#1a242b',land2:'#202c34',water:'#0c1317',line:'#33424d',ink:'#eef0ea',dim:'#a9b6bb'};
-const COL={clear:[60,194,143],near:[104,196,158],high:[163,160,232],mid:[226,188,92],low:[211,103,74]};
+const COL={clear:[60,194,143],near:[104,196,158],high:[163,160,232],mid:[226,188,92],low:[211,103,74],cloud:[134,148,159]};
 function mapStyle(here,geo){
  const nm=['coalesce',['get','name:fi'],['get','name:latin'],['get','name']],F=['Alegreya Sans Medium'],R=['Alegreya Sans Regular'],z=(...a)=>['interpolate',['linear'],['zoom'],...a],v='ofm';
  const halo={'text-halo-color':'rgba(12,19,23,.85)','text-halo-width':1.3};
@@ -37,7 +37,7 @@ const BIC=`vec4 bic(sampler2D s,vec2 uv,vec2 z){vec2 p=uv*z-.5,f=fract(p),i=p-f,
 return(texture(s,h0)*g0.x+texture(s,vec2(h1.x,h0.y))*g1.x)*g0.y+(texture(s,vec2(h0.x,h1.y))*g0.x+texture(s,h1)*g1.x)*g1.y;}
 vec4 cl(vec2 v){vec2 fl=(texture(F,v).rg*255.-128.)*.5/sz;return mix(bic(A,v-g*fl,sz),bic(Z,v+(1.-g)*fl,sz),g);}`;
 const FSC=`#version 300 es
-precision highp float;in vec2 u;in vec2 w;out vec4 o;uniform sampler2D A,Z,F,M;uniform float g,al,grey,hatch;uniform vec2 sz;uniform vec3 cC,cN,cH,cM,cL;
+precision highp float;in vec2 u;in vec2 w;out vec4 o;uniform sampler2D A,Z,F,M;uniform float g,al,grey,hatch,flat_;uniform vec2 sz;uniform vec3 cC,cN,cH,cM,cL,cS;
 ${BIC}
 void main(){vec4 c=cl(u);float T=1.-(1.-c.r)*(1.-c.g)*(1.-c.b),k=texture(M,u).r;
 if(c.a<.2){float d=mod(gl_FragCoord.x-gl_FragCoord.y,18.)<4.?.34:.2;o=vec4(vec3(d,d*1.12,d*1.2),1.)*.8*k;return;}
@@ -45,7 +45,7 @@ if(grey>.5){float y=c.r+c.g+c.b,v=y>.01?(c.b*.94+c.g*.8+c.r*.59)/y:.59,e=mix(.24
 float wl=smoothstep(.3,.5,c.r),wm=(1.-wl)*smoothstep(.3,.5,c.g),rest=1.-wl-wm;vec3 q=pow(c.rgb+.02,vec3(3.));q/=q.r+q.g+q.b;
 vec3 cloud=cL*(wl+rest*q.r)+cM*(wm+rest*q.g)+cH*rest*q.b,clear=mix(cC,cN,smoothstep(.12,.36,T));
 float s=smoothstep(.37,.43,T);vec3 col=mix(clear,cloud*(.8+.2*T),s);float a=mix(mix(.74,.5,smoothstep(.1,.38,T)),.62+.27*T,s);
-a*=mix(.55,1.,smoothstep(.45,.8,c.a));float e=abs(T-.4)/max(fwidth(T),1e-4);col=mix(vec3(.07,.1,.12),col,smoothstep(.3,1.5,e)*.45+.55);
+a*=mix(.55,1.,smoothstep(.45,.8,c.a));if(flat_>.5){col=mix(cC,cS,s);a=mix(.76,.86,s)*mix(.9,1.,smoothstep(.45,.8,c.a));}float e=abs(T-.4)/max(fwidth(T),1e-4);col=mix(vec3(.07,.1,.12),col,smoothstep(.3,1.5,e)*.45+.55);
 if(hatch>.5&&c.a<.65&&mod(gl_FragCoord.x+gl_FragCoord.y,hatch)<hatch*.22){col=vec3(.05,.08,.1);a=.8;}
 o=vec4(col,1.)*a*k*al;}`;
 const FSA=`#version 300 es
