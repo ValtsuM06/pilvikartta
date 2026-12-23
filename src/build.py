@@ -1,17 +1,12 @@
-import base64,io,json,os,shutil,hashlib
-from PIL import Image,ImageDraw
-im=Image.new('RGB',(180,180),'#10181d');d=ImageDraw.Draw(im)
-for y,c in((36,'#a3a0e8'),(66,'#e2bc5c'),(96,'#d3674a')):d.rectangle((36,y,144,y+18),fill=c)
-d.rectangle((36,126,144,144),fill='#3cc28f')
-b=io.BytesIO();im.save(b,'PNG');ic='data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+import json,os,shutil,hashlib
 r=lambda p:open(p,encoding='utf8').read()
 app=(r('app.1.js').replace('/*PLACES*/',r('places.part'))+r('app.2.js')+r('app.3.js').replace('/*PARSE*/',r('parse.part')))
 open('app.js','w',encoding='utf8').write(app)
 s=r('src.html');mlv=json.load(open('node_modules/maplibre-gl/package.json'))['version']
 P=json.load(open('points.json'))
-for k,v in{'/*ICON*/':ic,'/*MLV*/':mlv,'/*CSS*/':r('src.css'),'/*DELAUNATOR*/':r('node_modules/delaunator/delaunator.min.js'),'/*ENGINE*/':r('engine.js'),'/*AURORA*/':r('aurora.js'),'/*GEO*/':r('geo.json'),'/*PTS*/':json.dumps(P,separators=(',',':')),'/*KARTTA*/':r('kartta.js')+r('lite.js'),'/*TAIVAS*/':r('taivas.js'),'/*APP*/':app}.items():
+for k,v in{'/*LOGO*/':r('logo/merkki.svg'),'/*MLV*/':mlv,'/*CSS*/':r('src.css'),'/*DELAUNATOR*/':r('node_modules/delaunator/delaunator.min.js'),'/*ENGINE*/':r('engine.js'),'/*AURORA*/':r('aurora.js'),'/*GEO*/':r('geo.json'),'/*PTS*/':json.dumps(P,separators=(',',':')),'/*KARTTA*/':r('kartta.js')+r('lite.js'),'/*TAIVAS*/':r('taivas.js'),'/*APP*/':app}.items():
     assert k in s,k; assert '</script' not in v,k; s=s.replace(k,v)
-os.makedirs('out/lib',exist_ok=True);os.makedirs('out/fontit',exist_ok=True)
+shutil.copytree('logo/kuvake','out/kuvake',dirs_exist_ok=True);os.makedirs('out/lib',exist_ok=True);os.makedirs('out/fontit',exist_ok=True)
 for f in('maplibre-gl.js','maplibre-gl.css'):shutil.copy('node_modules/maplibre-gl/dist/'+f,'out/lib/'+f)
 shutil.copy('node_modules/maplibre-gl/dist/LICENSE.txt','out/lib/maplibre-LICENSE.txt');os.path.exists('fonts/OFL.txt') and shutil.copy('fonts/OFL.txt','out/fontit/OFL.txt')
 t=open('out/lib/maplibre-gl.js',encoding='utf8').read().replace('//# sourceMappingURL=maplibre-gl.js.map','');open('out/lib/maplibre-gl.js','w',encoding='utf8').write(t)

@@ -8,6 +8,7 @@ Pilviennuste ja revontulipaikat koko Suomeen, Ruotsiin ja Norjaan. Tarkan mallin
 |---|---|
 | `index.html` | valmis sovellus (rakennetaan kansiosta `src`) |
 | `lib/`, `fontit/` | karttakirjasto MapLibre GL ja kirjasimet Alegreya ja Alegreya Sans |
+| `kuvake/` | sovelluksen logo ja kuvakkeet (piirretään skriptillä `src/logo/logo.py`) |
 | `sw.js` | pitää sovelluksen rungon käytettävissä ilman verkkoa |
 | `paikat.bin` | salattu paikkalista, avain ei ole tässä repossa |
 

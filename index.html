@@ -10,8 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pilvikartta">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACB0lEQVR4Xu3dIU4DQRiAUUp6ACSmNwAcknAEXBVXwKA4QhWGK6BwHIEgccCBUBjCJP26yaj3/G6a2ck3Y/50dXK6OYL/HFsWRmwObA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDrp1f+RwT7uPwx/m193D5ZzFcKzgWKFTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgW/nrUEYcK9gcdMqBctApB8pBpxwoB51yoBx0U6fsP5+v+y/kr4vbtzmL4ljBsUKnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBZ8oe5aBz50A56JQD5aBTDpSDTjlQDjrlYGjqlP37zblPsdzV69fyl+xDOXDnoFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aAzZY9y0LlzoBx0yoFy0CkHykGnHCgHnXIwNHXK/uzl3qdY7nv7uPwl+1AO3DnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56EzZoxx07hwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHAz9AEHrDsWTQUK0AAAAAElFTkSuQmCC">
-<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACB0lEQVR4Xu3dIU4DQRiAUUp6ACSmNwAcknAEXBVXwKA4QhWGK6BwHIEgccCBUBjCJP26yaj3/G6a2ck3Y/50dXK6OYL/HFsWRmwObA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDrp1f+RwT7uPwx/m193D5ZzFcKzgWKFTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgW/nrUEYcK9gcdMqBctApB8pBpxwoB51yoBx0U6fsP5+v+y/kr4vbtzmL4ljBsUKnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBZ8oe5aBz50A56JQD5aBTDpSDTjlQDjrlYGjqlP37zblPsdzV69fyl+xDOXDnoFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aAzZY9y0LlzoBx0yoFy0CkHykGnHCgHnXIwNHXK/uzl3qdY7nv7uPwl+1AO3DnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56EzZoxx07hwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHAz9AEHrDsWTQUK0AAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" sizes="180x180" href="kuvake/180.png?v=2">
+<link rel="icon" sizes="32x32" type="image/png" href="kuvake/32.png?v=2">
+<link rel="icon" sizes="192x192" type="image/png" href="kuvake/192.png?v=2">
+<link rel="icon" type="image/svg+xml" href="kuvake/logo.svg?v=2">
 <link rel="preload" href="fontit/as-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="lib/maplibre-gl.css?v=5.24.2">
 <style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fontit/as-Regular.woff2) format("woff2")}
@@ -32,7 +34,7 @@ h1{font-size:23px;letter-spacing:.005em}h2{font-size:26px}h2.sub{font-size:20px;
 p{margin:6px 0;max-width:62ch}.dim{color:var(--dim)}a{color:var(--ink);text-underline-offset:3px}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:0 12px;padding:2px 8px 0 16px}
-header h1{flex:1}
+header h1{flex:1}#logo{flex:none;width:31px;height:27px;margin-right:-3px}
 .tabs{display:flex;gap:4px}.tabs button{padding:0 10px;color:var(--dim);position:relative;transition:color .15s}
 .tabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:2px;background:var(--clear);transform:scaleX(0);transform-origin:0 50%;transition:transform .22s cubic-bezier(.2,.7,.2,1)}
 .tabs button[aria-pressed=true]{color:var(--ink)}.tabs button[aria-pressed=true]::after{transform:none}
@@ -112,10 +114,12 @@ body.full #time{padding-bottom:env(safe-area-inset-bottom)}
 @media(orientation:landscape) and (max-height:500px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,46fr) minmax(0,54fr)!important}
 header{grid-column:1/-1;padding:0 8px 0 16px}header h1{font-size:21px}main{grid-column:1;grid-row:2/4;padding-inline:16px}#mapbox{grid-column:2;grid-row:2}#legend{display:none}#time{grid-column:2;grid-row:3}figure,.cams{margin-inline:-16px}figcaption{padding-inline:16px}#tools .z{display:none}
 body.full{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)!important}body.full #mapbox,body.full #time{grid-column:1}}
+
+@media(max-width:339px){#logo{display:none}}
 </style>
 </head>
 <body>
-<header><h1>Pilvikartta</h1>
+<header><svg id="logo" viewBox="120 158 792 676" aria-hidden="true"><defs><linearGradient id="lg0" gradientUnits="userSpaceOnUse" x1="0" y1="750" x2="0" y2="150"><stop offset="0" stop-color="#eef7b4"/><stop offset="0.2" stop-color="#74dfa6"/><stop offset="0.55" stop-color="#35a883"/><stop offset="1" stop-color="#174a45"/></linearGradient><linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="750" x2="0" y2="150"><stop offset="0" stop-color="#c2e89a"/><stop offset="0.2" stop-color="#3fbf90"/><stop offset="0.55" stop-color="#1f7d68"/><stop offset="1" stop-color="#11353a"/></linearGradient></defs><mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><path transform="translate(326 524) scale(.785)" d="M150 380A120 120 0 0 1 128 142A178 178 0 0 1 466 92A150 150 0 0 1 640 205A90 90 0 0 1 630 380Z" stroke="#000" stroke-width="96"/></mask><g mask="url(#lm)"><path d="M132 640L285 740V270L132 170Z" fill="url(#lg0)"/><path d="M284 740L437 640V170L284 270Z" fill="url(#lg1)"/><path d="M436 640L589 740V270L436 170Z" fill="url(#lg0)"/><path d="M588 740L741 640V170L588 270Z" fill="url(#lg1)"/><path d="M740 640L892 740V270L740 170Z" fill="url(#lg0)"/></g><path transform="translate(326 524) scale(.785)" d="M150 380A120 120 0 0 1 128 142A178 178 0 0 1 466 92A150 150 0 0 1 640 205A90 90 0 0 1 630 380Z" fill="#f2f3ee"/></svg><h1>Pilvikartta</h1>
 <div class="tabs" id="regions" role="group" aria-label="Alueet"><button data-r="fi" aria-pressed="true">Suomi</button><button data-r="se" aria-pressed="true">Ruotsi</button><button data-r="no" aria-pressed="true">Norja</button></div>
 </header>
 <div id="mapbox"><div id="sat" aria-hidden="true" hidden></div><div id="map"></div>
