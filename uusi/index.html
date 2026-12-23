@@ -1107,7 +1107,7 @@ document.fonts?.ready.then(()=>{if(R){drawStrip();if(sel)spot()}});
 let lastNow=0;const again=()=>{if(mode==='sat'&&!playing&&document.visibilityState==='visible')loadSat();if(D&&!playing){const n=nowH();if(n!==lastNow){const f=half(cur)===lastNow;lastNow=n;if(f&&n<=1)setT(n);else ui()}}if(document.visibilityState!=='visible'||playing||!D)return;if(D.t0!==hourNow()||Date.now()-D.saved>TTL)load();else if(Date.now()-ovAt>3e5)loadAurora()};
 document.addEventListener('visibilitychange',again);setInterval(again,6e4);addEventListener('online',()=>load());
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.PK={map,get R(){return R},get D(){return D},get VER(){return VER},get SRC(){return SRC},get AUR(){return AUR},OBS:()=>OBS,score,PLACES,E};
+window.PK={map,get R(){return R},get D(){return D},get VER(){return VER},get SRC(){return SRC},get AUR(){return AUR},OBS:()=>OBS,score,PLACES,E,dg:{MODELS,span,gap,km,stats:stationStats}};
 }
 </script>
 </body>
