@@ -1,7 +1,7 @@
 /* Varakartta laitteille, joissa ei ole WebGL-tukea: piirtää alueet, pilvet ja nimet tavalliselle canvakselle */
 function LiteMap(el,geo,draw){
  const cv=document.createElement('canvas'),H={},D={places:[],own:[],stat:[]},M=new Set;cv.style.cssText='width:100%;height:100%;display:block;touch-action:none';el.append(cv);let x=.55,y=.262,z=3,raf=0;
- const sc=()=>512*2**z,W=()=>el.clientWidth,Hh=()=>el.clientHeight,fire=(t,e)=>(H[t]||[]).forEach(f=>f(e)),lim=()=>{x=Math.min(.63,Math.max(.47,x));y=Math.min(.34,Math.max(.17,y));z=Math.min(12,Math.max(1.8,z))};
+ const sc=()=>512*2**z,W=()=>el.clientWidth,Hh=()=>el.clientHeight,fire=(t,e)=>(H[t]||[]).forEach(f=>f(e)),lim=()=>{x=Math.min(.63,Math.max(.47,x));y=Math.min(.34,Math.max(.17,y));z=Math.min(12,Math.max(1.2,z))};
  const project=c=>{const[a,b]=Array.isArray(c)?c:[c.lng,c.lat],m=merc(b,a),q={x:(m[0]-x)*sc()+W()/2,y:(m[1]-y)*sc()+Hh()/2};q.dist=p=>Math.hypot(p.x-q.x,p.y-q.y);return q};
  const un=(X,Y)=>{const a=(X-W()/2)/sc()+x,b=(Y-Hh()/2)/sc()+y;return{lng:a*360-180,lat:(2*Math.atan(Math.exp(Math.PI*(1-2*b)))-Math.PI/2)*180/Math.PI}};
  const paths=()=>geo.features.map(f=>{const p=new Path2D;for(const g of f.geometry.coordinates)for(const r of g){r.forEach((c,i)=>{const q=project(c);i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y)});p.closePath()}return[f.properties.k,p]});

@@ -36,12 +36,13 @@ header h1{flex:1}#logo{flex:none;width:31px;height:27px;margin-right:-3px}
 #msg button{text-decoration:underline;padding:0 6px;min-height:32px}
 #bar{height:2px;background:var(--line);margin-top:6px}#bar i{display:block;height:100%;width:0;background:var(--clear);transition:width .4s}
 /* selite */
-#legend{display:flex;gap:2px;padding:0;font-size:14.5px;line-height:1.15;min-height:47px;background:var(--bg)}
+#legend{display:flex;flex-direction:column;justify-content:center;padding:0;font-size:14.5px;line-height:1.15;min-height:47px;background:var(--bg)}
 #legend .c{flex:1 1 auto;padding:7px 6px 6px 10px;border-top:4px solid;white-space:nowrap}#legend .c:first-child{padding-left:16px}#legend small{display:block;color:var(--dim);font-size:12.5px}
-#legend .ramp{flex:1;padding:0}#legend .ramp i{display:block;height:4px;background:linear-gradient(90deg,#12232a,#124d4a 20%,#218c6b 40%,#52cc85 60%,#c7ed8f 80%,#fcf5c7)}
+#legend .row{display:flex;gap:2px}#legend .row+.row .c{padding-block:3px 6px}#legend .row+.row small{display:inline;margin-left:2px}
+#legend .ramp{padding:0}#legend .ramp i{display:block;height:4px;background:linear-gradient(90deg,#12232a,#124d4a 20%,#218c6b 40%,#52cc85 60%,#c7ed8f 80%,#fcf5c7)}
 #legend .ramp div{display:flex;justify-content:space-between;align-items:center;padding:0 6px 0 16px;gap:8px;min-height:43px;color:var(--dim)}#legend button{color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:0 10px;font-size:15px}
 #legend #flat{margin-left:auto;padding:4px 14px 0 8px;font-size:14.5px;line-height:1.2;text-align:left;flex:none}
-#legend .one{padding:0 16px;align-self:center;color:var(--dim)}
+#legend .one{padding:0 16px;color:var(--dim)}
 /* aika */
 #time{padding:2px 16px 0;background:var(--bg2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
 #when{font-family:var(--serif);font-size:21px;white-space:nowrap}#play{padding:0;text-decoration:underline;text-underline-offset:4px}
@@ -86,7 +87,7 @@ main summary::after{content:"Avaa";margin-left:auto;color:var(--dim)}main detail
 body.full{grid-template-rows:auto minmax(0,1fr) auto auto 0!important}body.full main{display:none}
 @media(min-width:900px){body{grid-template:auto minmax(0,1fr) auto auto/420px minmax(0,1fr)!important}
 header{grid-column:1/-1;padding:4px 16px 0 24px}header h1{font-size:27px}main{grid-column:1;grid-row:2/5;padding-inline:24px}#mapbox{grid-column:2;grid-row:2}#legend{grid-column:2;grid-row:3}#time{grid-column:2;grid-row:4}
-figure{margin-inline:-24px}figcaption{padding-inline:24px}.cams{margin-inline:-24px}#legend .c{flex:0 0 auto;min-width:150px;padding-inline:16px}#tools .z{display:grid}.sky{height:176px}
+figure{margin-inline:-24px}figcaption{padding-inline:24px}.cams{margin-inline:-24px}#legend .c{flex:0 1 190px;padding-inline:16px}#tools .z{display:grid}.sky{height:176px}
 body.full{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)!important}body.full #mapbox,body.full #legend,body.full #time{grid-column:1}}
 @media(max-width:380px){h1{font-size:21px}.tabs button{padding:0 8px}#regions button{font-size:15px}.filt{gap:6px;grid-template-columns:1.1fr 1.25fr .95fr}.filt select{padding:0 2px}#legend{font-size:13.5px}#legend .c{padding-left:7px;padding-right:3px}#legend small{font-size:12px}#legend #flat{font-size:13.5px;padding:4px 8px 0 4px}}
 @media(max-height:700px) and (max-width:899px){body{grid-template-rows:auto minmax(0,50fr) auto auto minmax(0,50fr)}.sky{height:128px}}
@@ -97,4 +98,4 @@ body.full #time{padding-bottom:env(safe-area-inset-bottom)}
 header{grid-column:1/-1;padding:0 8px 0 16px}header h1{font-size:21px}main{grid-column:1;grid-row:2/4;padding-inline:16px}#mapbox{grid-column:2;grid-row:2}#legend{display:none}#time{grid-column:2;grid-row:3}figure,.cams{margin-inline:-16px}figcaption{padding-inline:16px}#tools .z{display:none}
 body.full{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)!important}body.full #mapbox,body.full #time{grid-column:1}}
 
-@media(max-width:339px){#logo{display:none}}
+@media(max-width:339px){#logo,#legend .row+.row small{display:none}}

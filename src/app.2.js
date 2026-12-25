@@ -103,14 +103,14 @@ function showR(r){R=r;R.n=++rn;texH=-1;
  if(mode==='sat'){satRange();si>12?showSat(si):satInfo()}paint();drawStations();ui();list();drawStrip(true)}
 /* ---------- näkyvyys ---------- */
 const sample=(lat,lon,h)=>E.at(R,lat,lon,h),open=s=>(1-s.l)*(1-s.m)*(1-.5*s.h);
-// ilman korkeuksia on vain kaksi väriä: selkeä ja pilvinen
-const hue=k=>!flat?k:k==='clear'||k==='near'?'clear':'cloud';
-const kind=(T,l,m,h)=>T<.2?'clear':T<.4?'near':l>=.4?'low':m>=.4?'mid':l>=m&&l>=h?'low':m>=h?'mid':'high';
+// pilveä alle 10 % täysin kirkas, alle 40 % selkeä, alle 60 % melko selkeä; ilman korkeuksia loput ovat vain pilvistä
+const CLR={full:1,clear:1,fair:1},hue=k=>!flat||CLR[k]?k:'cloud';
+const kind=(T,l,m,h)=>T<.1?'full':T<.4?'clear':T<.6?'fair':l>=.4?'low':m>=.4?'mid':l>=m&&l>=h?'low':m>=h?'mid':'high';
 // puolet yläpuolelta, puolet näkölinjalta pohjoiseen: pilven etäisyys riippuu sen korkeudesta ja revontulten korkeuskulmasta
 function score(p,h){const key=AV+'|'+R.n,c=p.sc||(p.sc={k:key,v:{}});if(c.k!==key){c.k=key;c.v={}}const k=h*2;if(c.v[k])return c.v[k];
- const s=sample(p.lat,p.lon,h);if(s.nd)return c.v[k]={s,v:0,vis:0,dark:1,i:null,rank:-1,nd:true};const a=aur(p,h),e=clamp(a&&a.elev||25,10,75)*rad,t=1/Math.tan(e)/111.2,hi=71.3,L=sample(Math.min(p.lat+1.2*t,hi),p.lon,h).l,M=sample(Math.min(p.lat+5*t,hi),p.lon,h).m,H=sample(Math.min(p.lat+9*t,hi),p.lon,h).h;
- const vis=.5*open(s)+.5*(1-L)*(1-M)*(1-.5*H),ms=msAt(h),dark=clamp((-Aurora.sun(ms,p.lat,p.lon)-6)/6,0,1),i=a?a.index:null,moon=dark>0?clamp(Aurora.sky(ms,p.lat,p.lon,i??3)/dark,0,1):1,v=vis*dark;
- const r={s,v,vis,dark,i,rank:v*(.6+.4*moon)*(.78+.22*s.a)*(i==null?.8:(.5+.5*Math.min(i/5,1))*(.35+.65*Math.min(i/2,1)))};if(a!==undefined)c.v[k]=r;return r}
+ const s=sample(p.lat,p.lon,h);if(s.nd)return c.v[k]={s,v:0,vis:0,see:0,dark:1,i:null,rank:-1,nd:true};const a=aur(p,h),e=clamp(a&&a.elev||25,10,75)*rad,t=1/Math.tan(e)/111.2,hi=71.3,L=sample(Math.min(p.lat+1.2*t,hi),p.lon,h).l,M=sample(Math.min(p.lat+5*t,hi),p.lon,h).m,H=sample(Math.min(p.lat+9*t,hi),p.lon,h).h;
+ const vis=.5*open(s)+.5*(1-L)*(1-M)*(1-.5*H),ms=msAt(h),dark=clamp((-Aurora.sun(ms,p.lat,p.lon)-6)/6,0,1),i=a?a.index:null,moon=dark>0?clamp(Aurora.sky(ms,p.lat,p.lon,i??3)/dark,0,1):1,v=vis*dark,see=(1-Math.pow(1-vis,1.5))*dark; // revontulet näkyvät usein pilvien raoista, joten puoliksi pilvinen taivas on enemmän kuin puolikas mahdollisuus
+ const r={s,v,vis,see,dark,i,rank:see*(.6+.4*moon)*(.78+.22*s.a)*(i==null?.8:(.5+.5*Math.min(i/5,1))*(.35+.65*Math.min(i/2,1)))};if(a!==undefined)c.v[k]=r;return r}
 const word=x=>x<1?'hyvin heikko':x<2.5?'heikko':x<4.5?'kohtalainen':x<6.5?'hyvä':'erinomainen';
 /* ---------- kartta ---------- */
 const HERE=location.href.replace(/[^/]*([?#].*)?$/,''),FC=f=>({type:'FeatureCollection',features:f}),pt=(lon,lat,p)=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:[lon,lat]}});
@@ -119,7 +119,7 @@ const geoFC=FC(Object.entries(GEO).map(([k,v])=>({type:'Feature',properties:{k},
 const lim=()=>{const e=$('map'),r=clamp(e.clientWidth/(e.clientHeight||1),.4,5),x=Math.max(27,r*28);return[[18-x,47.5],[18+x,74.3]]};let map;
 // jos pilvikerros ei käänny laitteen näytönohjaimella, sivu ladataan kerran uudelleen varakartalla
 const noGl=()=>{try{return sessionStorage.getItem('pilvikartta-kevyt')}catch(e){return null}};
-try{if(noGl())throw Error('varakartta');map=new maplibregl.Map({container:'map',style:mapStyle(HERE,geoFC),bounds:[[4.3,55.2],[31.7,71.3]],minZoom:1.8,maxZoom:16.5,maxBounds:lim(),dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:120,renderWorldCopies:false,maxPitch:0,canvasContextAttributes:{antialias:false}})}catch(e){console.warn(e);$('map').textContent='';map=null}
+try{if(noGl())throw Error('varakartta');map=new maplibregl.Map({container:'map',style:mapStyle(HERE,geoFC),bounds:[[4.3,55.2],[31.7,71.3]],minZoom:1.2,maxZoom:16.5,maxBounds:lim(),dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:120,renderWorldCopies:false,maxPitch:0,canvasContextAttributes:{antialias:false}})}catch(e){console.warn(e);$('map').textContent='';map=null}
 const LITE=!map;if(LITE){map=LiteMap($('map'),geoFC,liteDraw);document.body.classList.add('lite')}
 else{map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitos</a>, <a href="https://open-meteo.com/">Open-Meteo</a>'}),'bottom-right');
 map.on('error',e=>{console.warn('kartta',e.error&&e.error.message);if(e.sourceId==='ofm'&&map.getLayer('raja0')){map.setPaintProperty('raja0','line-opacity',.5);map.setLayerZoomRange('raja0',0,24)}});
@@ -128,7 +128,7 @@ map.once('load',()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList
 const marker=el=>{if(!LITE)return new maplibregl.Marker({element:el});const m={el,c:[0,0],setLngLat(c){m.c=c;return m},addTo(){map.mark(m,true);return m},remove(){map.mark(m,false);return m}};return m};
 const B=E.B,box=(b)=>[...merc(b.n,b.w),...merc(b.s,b.e)],CB=box(B),AN={w:-12,e:50,s:52.6,n:75.8,nx:50,ny:46},AB=box(AN);
 const c3=k=>COL[k].map(x=>x/255),zf=m=>clamp(1.06-(m.getZoom()-7)/6,.34,1);let ready=false,texH=-1,texG=0;
-const cloudL=glLayer('pilvet',FSC,CB,['A','Z','F','M'],m=>!R||texH<0||!(mode==='cloud'||mode==='sat'&&si>12)?null:{g:texG,al:zf(m),grey:mode==='sat'?1:0,hatch:extra&&mode==='cloud'?9*(devicePixelRatio||1):0,sz:[E.GW,E.GH],flat_:flat?1:0,cS:c3('cloud'),cC:c3('clear'),cN:c3('near'),cH:c3('high'),cM:c3('mid'),cL:c3('low')});
+const cloudL=glLayer('pilvet',FSC,CB,['A','Z','F','M'],m=>!R||texH<0||!(mode==='cloud'||mode==='sat'&&si>12)?null:{g:texG,al:zf(m),grey:mode==='sat'?1:0,hatch:extra&&mode==='cloud'?9*(devicePixelRatio||1):0,sz:[E.GW,E.GH],flat_:flat?1:0,cS:c3('cloud'),cK:c3('full'),cC:c3('clear'),cN:c3('fair'),cH:c3('high'),cM:c3('mid'),cL:c3('low')});
 const aurL=glLayer('revontulet',FSA,AB,['A','Z','F','I','J','M'],m=>mode!=='aur'||!amOK?null:{g:texG,gi:amG,veil:veil&&R&&texH>=0?1:0,al:zf(m),sz:[E.GW,E.GH],iz:[AN.nx,AN.ny],cb:CB});
 function cloudTex(h){ // tuntien h0 ja h0+1 kentät näytönohjaimelle
  if(!R||!ready)return;const a=Math.min(Math.floor(h),47),g=h-a;texG=g;if(a!==texH){texH=a;const n=E.C*4,f=new Uint8Array(E.FW*E.FH*4),o=2*a*E.FW*E.FH;for(let i=0;i<E.FW*E.FH;i++){f[4*i]=clamp(Math.round(R.FL[o+2*i]*2+128),0,255);f[4*i+1]=clamp(Math.round(R.FL[o+2*i+1]*2+128),0,255)}
@@ -148,7 +148,7 @@ const main=new Set(['Helsinki','Tukholma','Oslo','Rovaniemi','Tromssa','Oulu','K
 // lähde puuttuu hetken, jos puhelin on tyhjentänyt näytönohjaimen muistin
 const put=(k,f)=>{if(ready&&(LITE||map.style))map.getSource(k)?.setData(f)};
 function labels(){put('places',FC(PLACES.filter(p=>on[p.r]).map(p=>pt(p.lon,p.lat,{n:p.n,z:main.has(p.n)?0:mid.has(p.n)?3.6:big.has(p.n)?4.3:5.6}))))}
-function drawStations(){if(!ready)return;const show=extra&&mode==='cloud'&&isNow(shown);put('stat',FC(!show?[]:OBS.filter(s=>!s.r||on[s.r]).map(s=>{const v=s.o[0][1];return pt(s.lon,s.lat,{i:v<=.25?'as0':v<=.65?'as1':'as2',t:`${s.n}: havainto klo ${clock(s.o[0][0]*1000)}, ${s.met?'alapilveä':'pilveä'} ${Math.round(v*100)} %`})})))}
+function drawStations(){if(!ready)return;const show=extra&&mode==='cloud'&&isNow(shown);put('stat',FC(!show?[]:OBS.filter(s=>!s.r||on[s.r]).map(s=>{const v=s.o[0][1];return pt(s.lon,s.lat,{i:v<=.4?'as0':v<=.65?'as1':'as2',t:`${s.n}: havainto klo ${clock(s.o[0][0]*1000)}, ${s.met?'alapilveä':'pilveä'} ${Math.round(v*100)} %`})})))}
 const bounds=()=>{const b=new maplibregl.LngLatBounds;for(const k in on)if(on[k])for(const r of GEO[k])for(let i=0;i<r.length;i+=2)b.extend([r[i],r[i+1]]);return b};
 const fitAll=q=>map.fitBounds(bounds(),{padding:{top:8,left:6,right:innerWidth<900?20:52,bottom:innerWidth<900?44:20},...q});
 // pilvien ja revontulten piirto varakartalle samoin rajoin kuin näytönohjaimella
@@ -156,7 +156,7 @@ function liteDraw(g,w,h,un,P){const Q=3,nw=Math.ceil(w/Q),nh=Math.ceil(h/Q),c=do
  const hh=sat?satH:shown,lo=Array.from({length:nw},(_,i)=>un((i+.5)*Q,0).lng),la=Array.from({length:nh},(_,j)=>un(0,(j+.5)*Q).lat),A=amK===''?null:amK==='now'?[AM.now,AM.now]:[AM[amK],AM[amK+1]],y0=merc(AN.n,0)[1],y1=merc(AN.s,0)[1],mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),st=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)},RP=[[13,33,41],[18,77,74],[33,140,107],[82,204,133],[199,237,143],[252,245,199]];
  let V=null;for(let pass=mode==='aur'&&veil&&R?0:1;pass<2;pass++){if(pass)d.fill(0);for(let j=0;j<nh;j++)for(let i=0;i<nw;i++){const o=(j*nw+i)*4,ins=la[j]>B.s&&la[j]<B.n&&lo[i]>B.w&&lo[i]<B.e,s=R&&ins&&(mode!=='aur'||!pass)?sample(la[j],lo[i],hh):null;let k,a;
   if(mode==='aur'){if(!A||!A[0])continue;const u=(lo[i]-AN.w)/(AN.e-AN.w)*AN.nx-.5,v=(merc(la[j],0)[1]-y0)/(y1-y0)*AN.ny-.5;if(u<0||v<0||u>AN.nx-1||v>AN.ny-1)continue;const p=u|0,q=v|0,f=u-p,e=v-q,t=z=>{const m=(X,Y)=>z[4*(Math.min(Y,AN.ny-1)*AN.nx+Math.min(X,AN.nx-1))];return(m(p,q)*(1-f)+m(p+1,q)*f)*(1-e)+(m(p,q+1)*(1-f)+m(p+1,q+1)*f)*e},X=mix1(t(A[0]),t(A[1]),amG)/25,n=Math.min(X/2|0,4);k=mx(RP[n],RP[n+1],X/2-n);a=.25+.65*st(.3,3,X);if(s){const T=st(.08,.92,1-(1-s.l)*(1-s.m)*(1-.6*s.h));k=mx(k,[33,42,48],T*.92);a=mix1(a,.94,T)}}
-  else{if(!s)continue;if(s.nd){k=(i+j)%6<2?[86,96,104]:[52,60,66];a=.8}else if(sat){const y=s.l+s.m+s.h,v=y>.01?(s.h*.94+s.m*.8+s.l*.59)/y:.59,e=255*mix1(.24,v,s.T);k=[e,e,e+4];a=.93}else{k=COL[hue(kind(s.T,s.l,s.m,s.h))];a=flat?(s.T<.4?.76:.86)*mix1(.9,1,st(.45,.8,s.a)):(s.T<.4?.74-.24*st(.1,.38,s.T):.62+.27*s.T)*mix1(.55,1,st(.45,.8,s.a));if(extra&&s.a<.65&&(i+j)%4===0)k=[13,20,26]}}
+  else{if(!s)continue;if(s.nd){k=(i+j)%6<2?[86,96,104]:[52,60,66];a=.8}else if(sat){const y=s.l+s.m+s.h,v=y>.01?(s.h*.94+s.m*.8+s.l*.59)/y:.59,e=255*mix1(.24,v,s.T);k=[e,e,e+4];a=.93}else{k=COL[hue(kind(s.T,s.l,s.m,s.h))];a=(s.T<.1?.8:s.T<.6?.76:flat?.86:.62+.27*s.T)*mix1(flat?.9:.55,1,st(.45,.8,s.a));if(extra&&s.a<.65&&(i+j)%4===0)k=[13,20,26]}}
   d[o]=k[0];d[o+1]=k[1];d[o+2]=k[2];d[o+3]=a*255}
  if(!pass){V=document.createElement('canvas');V.width=nw;V.height=nh;V.getContext('2d').putImageData(im,0,0)}}
  x.putImageData(im,0,0);g.save();if(mode==='aur'){g.globalAlpha=.5}else{const p=new Path2D;for(const[k,q]of P)if(on[k])p.addPath(q);g.clip(p,'evenodd')}g.imageSmoothingQuality='high';g.drawImage(c,0,0,nw*Q,nh*Q);if(mode==='aur'){const p=new Path2D;for(const[k,q]of P)if(on[k])p.addPath(q);g.clip(p,'evenodd');g.globalAlpha=1;g.fillStyle=C.land;g.fillRect(0,0,w,h);if(V)g.drawImage(V,0,0,nw*Q,nh*Q);else g.drawImage(c,0,0,nw*Q,nh*Q)}g.restore()}
